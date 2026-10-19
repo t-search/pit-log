@@ -239,6 +239,8 @@
   .scan-btn:disabled{ opacity:.6; cursor:default; }
   .meter-btn{ width:100%; padding:9px; border-radius:10px; border:1px dashed var(--accent); background:var(--surface-2); color:var(--accent); font-weight:700; font-size:13px; cursor:pointer; margin-top:6px; }
   .meter-btn:disabled{ opacity:.6; cursor:default; }
+  .field label.chk{ display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink); font-weight:600; }
+  .field label.chk input{ width:20px; height:20px; flex:none; }
   .scan-msg{ font-size:12.5px; color:var(--good); min-height:1.2em; margin:0 0 10px; }
   .scan-msg.err{ color:var(--warn); }
   .scan-wrap[hidden]{ display:none; }
@@ -473,6 +475,10 @@
           <label for="f-amount">金額(円)</label>
           <input type="number" id="f-amount" inputmode="numeric" min="0" step="1" placeholder="単価×給油量で自動計算">
           <div class="computed" id="ampComputed"></div>
+        </div>
+        <div class="field">
+          <label class="chk"><input type="checkbox" id="f-full" checked> 満タンまで給油した</label>
+          <div class="computed">満タンにしなかったときはチェックを外す。燃費は次の満タン給油でまとめて計算します。</div>
         </div>
         <div class="field">
           <label for="f-eff-preview">燃費(自動計算)</label>
@@ -723,17 +729,43 @@
     if (n === null || n === undefined || isNaN(n)) return null;
     return (digits === 0) ? Math.round(n).toLocaleString('ja-JP') : Number(n.toFixed(digits)).toLocaleString('ja-JP', {minimumFractionDigits:digits, maximumFractionDigits:digits});
   }
+  function isFull(e){ return e.full !== false; }
+  function posNum(v){ return (typeof v === 'number' && isFinite(v) && v > 0) ? v : null; }
+  // 満タン法: 満タンにした給油で、前回の満タンからの走行距離 ÷ その間に入れた給油量の合計(満タンでない給油は次の満タン給油にまとめる)
+  var effMap = {};
+  function fuelSorted(list){
+    return list.map(function(e,i){ return {e:e,i:i}; }).filter(function(x){ return x.e.type === 'fuel'; })
+      .sort(function(a,b){
+        if (a.e.date !== b.e.date) return a.e.date < b.e.date ? -1 : 1;
+        var ao = typeof a.e.odometerKm === 'number' ? a.e.odometerKm : 0, bo = typeof b.e.odometerKm === 'number' ? b.e.odometerKm : 0;
+        return ao !== bo ? ao - bo : a.i - b.i;
+      }).map(function(x){ return x.e; });
+  }
+  function buildEffMap(list){
+    var map = {}, seq = fuelSorted(list);
+    seq.forEach(function(e, i){
+      if (!isFull(e)){ map[e.id] = null; return; }
+      var d = posNum(e.distanceKm), l = posNum(e.liters), j = i - 1;
+      while (j >= 0 && !isFull(seq[j])){
+        if (d !== null) d = posNum(seq[j].distanceKm) !== null ? d + seq[j].distanceKm : null;
+        if (l !== null) l = posNum(seq[j].liters) !== null ? l + seq[j].liters : null;
+        j--;
+      }
+      map[e.id] = (d !== null && l !== null) ? d / l : null;
+    });
+    return map;
+  }
   function computeEfficiency(e){
     if (e.type !== 'fuel') return null;
-    if (typeof e.distanceKm === 'number' && e.distanceKm > 0 && typeof e.liters === 'number' && e.liters > 0){
-      return e.distanceKm / e.liters;
-    }
-    return null;
+    if (Object.prototype.hasOwnProperty.call(effMap, e.id)) return effMap[e.id];
+    var d = posNum(e.distanceKm), l = posNum(e.liters);
+    return (d !== null && l !== null) ? d / l : null;
   }
 
   /* ---------- rendering ---------- */
 
   function render(){
+    effMap = buildEffMap(state.entries);
     var entries = state.entries.slice().sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
     renderStats(entries);
     renderCosts(entries);
@@ -744,7 +776,7 @@
   function renderStats(entries){
     var fuelWithEff = entries.filter(function(e){ return e.type==='fuel' && computeEfficiency(e) !== null; });
     var avg = fuelWithEff.length ? fuelWithEff.reduce(function(s,e){ return s+computeEfficiency(e); },0) / fuelWithEff.length : null;
-    var latestFuel = entries.find(function(e){ return e.type==='fuel'; });
+    var latestFuel = entries.find(function(e){ return e.type==='fuel' && isFull(e); }) || entries.find(function(e){ return e.type==='fuel'; });
     var latestEff = latestFuel ? computeEfficiency(latestFuel) : null;
     var odoVals = entries.filter(function(e){ return e.type==='fuel' && typeof e.odometerKm==='number'; }).map(function(e){ return e.odometerKm; });
     var maxOdo = odoVals.length ? Math.max.apply(null, odoVals) : null;
@@ -965,6 +997,7 @@
         if (typeof e.odometerKm === 'number') metaParts.push('メーター ' + num(e.odometerKm,0) + ' km');
         if (typeof e.unitPrice === 'number') metaParts.push('@' + num(e.unitPrice,1) + '円');
         if (typeof e.amount === 'number') metaParts.push(yen(e.amount));
+        if (!isFull(e)) metaParts.push('満タンでない(燃費は次の満タン給油にまとめて計算)');
         if (e.note) metaParts.push(e.note);
         if (metaParts.length){
           var meta = document.createElement('div'); meta.className='meta mono'; meta.textContent = metaParts.join('  ·  ');
@@ -1084,15 +1117,26 @@
     }
     recalcEffPreview();
   }
+  var fFull = document.getElementById('f-full');
   function recalcEffPreview(){
     var dist = parseFloat(els.fDistance.value);
     var liters = parseFloat(els.fLiters.value);
+    if (!fFull.checked){ els.fEffPreview.value = '満タンでないため、次の満タン給油でまとめて計算'; return; }
     if (!isNaN(dist) && !isNaN(liters) && dist>0 && liters>0){
-      els.fEffPreview.value = (dist/liters).toFixed(1) + ' km/L';
+      // 直前に満タンでない給油があれば、その距離と給油量も合算する
+      var seq = fuelSorted(state.entries.filter(function(e){ return e.id !== state.editingId && (e.date || '') <= (els.fDate.value || todayISO); }));
+      var note = '';
+      for (var j = seq.length - 1; j >= 0 && !isFull(seq[j]); j--){
+        if (posNum(seq[j].distanceKm) === null || posNum(seq[j].liters) === null){ els.fEffPreview.value = ''; return; }
+        dist += seq[j].distanceKm; liters += seq[j].liters; note = '(満タンでない給油を合算)';
+      }
+      var eff = dist / liters;
+      els.fEffPreview.value = eff.toFixed(1) + ' km/L' + note + ((eff < 4 || eff > 40) ? ' ⚠要確認' : '');
     } else {
       els.fEffPreview.value = '';
     }
   }
+  fFull.addEventListener('change', recalcEffPreview);
   els.fLiters.addEventListener('input', recalcAmount);
   els.fPrice.addEventListener('input', recalcAmount);
   els.fDistance.addEventListener('input', recalcEffPreview);
@@ -1173,6 +1217,7 @@
     state.showCat = false;
     btnTypeMaint.hidden = true;
     fOdo.value = ''; els.fDistance.readOnly = false; odoComputed.textContent = '';
+    fFull.checked = true;
     setType('fuel');
     els.ampComputed.textContent = '';
     els.fEffPreview.value = '';
@@ -1191,6 +1236,7 @@
     els.fDate.value = e.date || todayISO;
     els.fDistance.value = (typeof e.distanceKm==='number') ? e.distanceKm : '';
     fOdo.value = (typeof e.odometerKm==='number') ? e.odometerKm : '';
+    fFull.checked = isFull(e);
     els.fLiters.value = (typeof e.liters==='number') ? e.liters : '';
     els.fPrice.value = (typeof e.unitPrice==='number') ? e.unitPrice : '';
     els.fAmount.value = (typeof e.amount==='number') ? e.amount : '';
@@ -1450,6 +1496,7 @@
       var amount = els.fAmount.value !== '' ? parseFloat(els.fAmount.value) : null;
       var odoV = fOdo.value !== '' ? parseFloat(fOdo.value) : null;
       data.odometerKm = (typeof odoV==='number' && !isNaN(odoV)) ? odoV : null;
+      data.full = fFull.checked;
       data.liters = (typeof liters==='number' && !isNaN(liters)) ? liters : null;
       data.unitPrice = (typeof price==='number' && !isNaN(price)) ? price : null;
       data.amount = (typeof amount==='number' && !isNaN(amount)) ? amount : null;
@@ -1615,6 +1662,7 @@
           type: type, date: raw.date,
           distanceKm: cleanNum(raw.distanceKm),
           odometerKm: (type === 'fuel') ? cleanNum(raw.odometerKm) : undefined,
+          full: (type === 'fuel' && raw.full === false) ? false : undefined,
           liters: cleanNum(raw.liters), unitPrice: cleanNum(raw.unitPrice), amount: cleanNum(raw.amount),
           note: typeof raw.note === 'string' ? raw.note : '',
           category: (type === 'cost' && typeof raw.category === 'string') ? raw.category : undefined,
