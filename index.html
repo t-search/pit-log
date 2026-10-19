@@ -90,7 +90,7 @@
     color:var(--ink);
     font-family:"Noto Sans JP","Zen Kaku Gothic New",-apple-system,sans-serif;
     padding-inline:16px;
-    padding-block: 0 96px;
+    padding-block: 0 calc(150px + env(safe-area-inset-bottom,0px));
   }
   .mono{ font-family:"JetBrains Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }
   h1,h2,h3{ font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif; margin:0; text-wrap:balance; }
@@ -186,9 +186,26 @@
   .eff.flat{ background:var(--surface-2); color:var(--ink-faint); }
   .empty-log{ font-size:12.5px; color:var(--ink-muted); padding:24px 4px; text-align:center; }
 
+  /* tabs */
+  .tabpage{ display:flex; flex-direction:column; gap:22px; }
+  .tabpage[hidden]{ display:none; }
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:25;
+    background:var(--bg); border-top:1px solid var(--border);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .tabbar .inner{ max-width:560px; margin-inline:auto; display:flex; }
+  .tabbar button{
+    flex:1; border:none; background:none; color:var(--ink-faint);
+    padding:9px 0 8px; font-size:11px; font-weight:700;
+    display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer;
+  }
+  .tabbar button svg{ width:22px; height:22px; }
+  .tabbar button[aria-selected="true"]{ color:var(--ink); }
+
   /* fab */
   .fab{
-    position:fixed; right:20px; bottom:calc(20px + env(safe-area-inset-bottom,0px));
+    position:fixed; right:20px; bottom:calc(76px + env(safe-area-inset-bottom,0px));
     width:56px; height:56px; border-radius:50%; border:none;
     background:var(--accent); color:var(--accent-ink); font-size:26px; line-height:1;
     box-shadow:0 6px 18px -4px rgba(0,0,0,.35);
@@ -196,7 +213,7 @@
   }
   .fab:active{ transform:scale(.94); }
   .fab-photo{
-    position:fixed; right:20px; bottom:calc(88px + env(safe-area-inset-bottom,0px));
+    position:fixed; right:20px; bottom:calc(144px + env(safe-area-inset-bottom,0px));
     width:44px; height:44px; border-radius:50%; border:1px solid var(--border);
     background:var(--surface); color:var(--ink); font-size:18px;
     box-shadow:var(--shadow);
@@ -220,6 +237,8 @@
   .sheet h2{ font-size:16px; font-weight:700; margin-bottom:14px; }
   .scan-btn{ width:100%; padding:12px; border-radius:11px; border:1px dashed var(--accent); background:var(--surface-2); color:var(--accent); font-weight:700; font-size:14px; cursor:pointer; margin-bottom:6px; }
   .scan-btn:disabled{ opacity:.6; cursor:default; }
+  .meter-btn{ width:100%; padding:9px; border-radius:10px; border:1px dashed var(--accent); background:var(--surface-2); color:var(--accent); font-weight:700; font-size:13px; cursor:pointer; margin-top:6px; }
+  .meter-btn:disabled{ opacity:.6; cursor:default; }
   .scan-msg{ font-size:12.5px; color:var(--good); min-height:1.2em; margin:0 0 10px; }
   .scan-msg.err{ color:var(--warn); }
   .scan-wrap[hidden]{ display:none; }
@@ -304,6 +323,7 @@
 </header>
 
 <main>
+  <div class="tabpage" id="tab-home">
   <section class="stats" aria-label="サマリー">
     <div class="tile">
       <div class="label">最新燃費</div>
@@ -334,19 +354,35 @@
     <div class="totalsub" id="costSub"></div>
     <div id="costRows"></div>
   </section>
+  </div>
 
+  <div class="tabpage" id="tab-log" hidden>
   <section class="log">
     <div class="log-head">
       <h2>記録</h2>
       <div class="chips" role="group" aria-label="絞り込み">
-        <button class="chip" data-filter="all" aria-pressed="true">すべて</button>
         <button class="chip" data-filter="fuel" aria-pressed="false">給油</button>
         <button class="chip" data-filter="cost" aria-pressed="false">その他</button>
+        <button class="chip" data-filter="all" aria-pressed="true">すべて</button>
       </div>
     </div>
     <div id="logList"></div>
   </section>
+  </div>
 </main>
+
+<nav class="tabbar" aria-label="画面の切り替え">
+  <div class="inner" role="tablist">
+    <button type="button" role="tab" data-tab="home" aria-selected="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M4 11.2 12 4l8 7.2V20h-5.5v-5.5h-5V20H4z"/></svg>
+      <span>ホーム</span>
+    </button>
+    <button type="button" role="tab" data-tab="log" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01"/></svg>
+      <span>記録</span>
+    </button>
+  </div>
+</nav>
 
 <button class="fab" id="fabAdd" aria-label="記録を追加">+</button>
 
@@ -387,7 +423,10 @@
       <div class="field" id="field-odo">
         <label for="f-odo">メーター(km)・いまの総走行距離</label>
         <input type="number" id="f-odo" inputmode="numeric" min="0" step="1" placeholder="例: 36887">
+        <button type="button" class="meter-btn" id="btnMeter">📷 メーターの写真から読み取る</button>
+        <input type="file" id="meterInput" accept="image/*" hidden>
         <div class="computed" id="odoComputed"></div>
+        <div class="computed" id="meterMsg" role="status"></div>
       </div>
 
       <div class="field" id="field-distance">
@@ -496,7 +535,7 @@
     "date": "2026-08-28",
     "distanceKm": 586,
     "liters": null,
-    "note": "画像から取り込み(給油量など未記録)",
+    "note": "",
     "source": "import",
     "type": "fuel",
     "unitPrice": null,
@@ -508,7 +547,7 @@
     "date": "2026-08-14",
     "distanceKm": 575,
     "liters": null,
-    "note": "画像から取り込み(給油量など未記録)",
+    "note": "",
     "source": "import",
     "type": "fuel",
     "unitPrice": null,
@@ -520,7 +559,7 @@
     "date": "2026-08-04",
     "distanceKm": 606,
     "liters": null,
-    "note": "画像から取り込み(給油量など未記録)",
+    "note": "",
     "source": "import",
     "type": "fuel",
     "unitPrice": null,
@@ -532,7 +571,7 @@
     "date": "2026-07-24",
     "distanceKm": 717,
     "liters": null,
-    "note": "画像から取り込み(給油量など未記録)",
+    "note": "",
     "source": "import",
     "type": "fuel",
     "unitPrice": null,
@@ -544,7 +583,7 @@
     "date": "2026-07-11",
     "distanceKm": 897,
     "liters": null,
-    "note": "画像から取り込み(給油量など未記録)",
+    "note": "",
     "source": "import",
     "type": "fuel",
     "unitPrice": null,
@@ -556,7 +595,7 @@
     "date": "2026-06-17",
     "distanceKm": 827,
     "liters": null,
-    "note": "画像から取り込み(給油量など未記録)",
+    "note": "",
     "source": "import",
     "type": "fuel",
     "unitPrice": null,
@@ -568,7 +607,7 @@
     "date": "2026-05-13",
     "distanceKm": 891,
     "liters": null,
-    "note": "画像から取り込み(給油量など未記録)",
+    "note": "",
     "source": "import",
     "type": "fuel",
     "unitPrice": null,
@@ -580,7 +619,7 @@
     "date": "2026-04-18",
     "distanceKm": 790,
     "liters": null,
-    "note": "画像から取り込み(給油量など未記録)",
+    "note": "",
     "source": "import",
     "type": "fuel",
     "unitPrice": null,
@@ -1297,6 +1336,70 @@
     });
   });
 
+  // メーター(総走行距離)の写真だけを読み取り、メーター欄だけを書き換える(ほかの入力は触らない)
+  var meterBtn = document.getElementById('btnMeter');
+  var meterInput = document.getElementById('meterInput');
+  var meterMsg = document.getElementById('meterMsg');
+  var METER_LABEL = '📷 メーターの写真から読み取る';
+  function meterSay(text, isErr){
+    meterMsg.textContent = text || '';
+    meterMsg.style.color = isErr ? 'var(--warn)' : 'var(--good)';
+  }
+  meterBtn.addEventListener('click', function(){
+    if (!SCAN_URL){ meterSay('写真読み取りは準備中です。', true); return; }
+    meterInput.value = '';
+    meterInput.click();
+  });
+  meterInput.addEventListener('change', function(){
+    var file = meterInput.files && meterInput.files[0];
+    if (!file) return;
+    meterBtn.disabled = true;
+    meterBtn.textContent = '読み取り中…';
+    meterSay('');
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 90000);
+    shrinkImage(file).then(function(b64){
+      return fetch(SCAN_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: b64, mediaType: 'image/jpeg' }),
+        signal: ctrl ? ctrl.signal : undefined
+      });
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(body){
+        if (!res.ok || !body || body.error) throw new Error((body && body.message) ? body.message : ('読み取りに失敗しました(' + res.status + ')'));
+        return body;
+      });
+    }).then(function(r){
+      var od = numOrNull(r.odometerKm);
+      if (od === null || od <= 0){ meterSay('メーターの数字を読み取れませんでした。総走行距離(ODO)が大きく写るように撮り直すか、手で入力してください。', true); return; }
+      fOdo.value = od;
+      refreshOdo();
+      meterSay('メーター ' + num(od,0) + ' km を読み取りました。数字が合っているか確認してください。', false);
+    }).catch(function(err){
+      var m = (err && err.name === 'AbortError') ? '時間がかかりすぎました。もう一度試してください。'
+            : (err && err.message === 'image') ? '写真を開けませんでした。別の写真で試してください。'
+            : (err && err.message) ? err.message : '読み取りに失敗しました。';
+      if (err instanceof TypeError) m = '通信できませんでした。電波を確認してもう一度試してください。';
+      meterSay(m, true);
+    }).then(function(){
+      clearTimeout(timer);
+      meterBtn.disabled = false;
+      meterBtn.textContent = METER_LABEL;
+    });
+  });
+
+  function setTab(name){
+    document.getElementById('tab-home').hidden = name !== 'home';
+    document.getElementById('tab-log').hidden = name !== 'log';
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'), function(b){
+      b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false');
+    });
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'), function(b){
+    b.addEventListener('click', function(){ setTab(b.dataset.tab); });
+  });
   els.fab.addEventListener('click', openAdd);
   els.btnCancel.addEventListener('click', hideSheet);
   els.overlay.addEventListener('click', function(ev){ if (ev.target === els.overlay) hideSheet(); });
@@ -1383,6 +1486,7 @@
   };
   function backfillOdo(list){
     list.forEach(function(e){
+      if (e.note === '画像から取り込み(給油量など未記録)') e.note = '';
       if (e.type !== 'fuel') return;
       var t = TEMP_ODOMETER[e.id];
       if (t && typeof e.odometerKm === 'number' && t.indexOf(e.odometerKm) >= 0) delete e.odometerKm;
