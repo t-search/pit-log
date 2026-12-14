@@ -128,7 +128,9 @@
   .start-input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; margin:0; cursor:pointer; -webkit-appearance:none; appearance:none; }
   .costpanel h2 .period{ margin-left:10px; font-weight:500; color:var(--ink-muted); }
   .costpanel .total{ white-space:nowrap; margin-bottom:12px; }
-  .costpanel .total .per{ margin-left:14px; }
+  .costpanel .total .unit, .costpanel .total .per{ font-size:10.5px; font-weight:500; color:var(--ink-muted); }
+  .costpanel .total .unit{ margin-left:3px; }
+  .costpanel .total .per{ margin-left:4px; }
   .card .r2{ font-size:13px; font-weight:700; white-space:nowrap; }
   .card .r3{ font-size:12px; color:var(--ink-muted); }
   .card .r4{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -291,7 +293,7 @@
   /* 費用パネル */
   .costpanel{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); }
   .costpanel .ch{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-  .costpanel h2{ font-size:13.5px; font-weight:700; }
+  .costpanel h2{ font-size:10.5px; font-weight:500; color:var(--ink-muted); letter-spacing:.02em; }
   .costpanel .seg{ display:flex; gap:4px; }
   .costpanel .seg button{ border:1px solid var(--border); background:var(--surface); color:var(--ink-muted); font-size:11.5px; font-weight:500; padding:4px 10px; border-radius:999px; cursor:pointer; }
   .costpanel .seg button[aria-pressed="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
@@ -866,10 +868,15 @@
         months = Math.max(1, (ty - fy) * 12 + (tm - fm) + 1);
         sub = first.slice(0,4) + '/' + fm + '〜';
       }
-      per = yen(total / months) + '/月';
+      per = '（月平均' + yen(total / months) + '）';
     }
     els.costTotal.innerHTML = '';
-    els.costTotal.appendChild(document.createTextNode(total > 0 ? yen(total) + (state.costRange === 'year' ? '/年' : '') : '—'));
+    if (total > 0){
+      els.costTotal.appendChild(document.createTextNode(Math.round(total).toLocaleString('ja-JP')));
+      var us = document.createElement('span'); us.className = 'unit'; us.textContent = '円'; els.costTotal.appendChild(us);
+    } else {
+      els.costTotal.appendChild(document.createTextNode('—'));
+    }
     if (per){ var ps = document.createElement('span'); ps.className = 'per'; ps.textContent = per; els.costTotal.appendChild(ps); }
     document.getElementById('costPeriod').textContent = sub || (state.costRange === 'year' ? year + '年' : '');
     els.costSub.textContent = '';
