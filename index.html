@@ -127,7 +127,8 @@
   .starttile{ grid-column:1 / -1; position:relative; cursor:pointer; }
   .start-input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; margin:0; cursor:pointer; -webkit-appearance:none; appearance:none; }
   .costpanel h2 .period{ margin-left:10px; font-weight:500; color:var(--ink-muted); }
-  .costpanel .total{ white-space:nowrap; margin-bottom:12px; }
+  .costpanel .total{ margin-bottom:12px; }
+  .costpanel .total .per{ display:inline-block; white-space:nowrap; }
   .costpanel .total .unit, .costpanel .total .per{ font-size:10.5px; font-weight:500; color:var(--ink-muted); }
   .costpanel .total .unit{ margin-left:3px; }
   .costpanel .total .per{ margin-left:4px; }
@@ -135,7 +136,7 @@
   .card .r3{ font-size:12px; color:var(--ink-muted); }
   .card .r4{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .card .r4 .nf{ font-size:11px; color:var(--ink-faint); }
-  .brand-logo{text-decoration:none;background:#fff;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.12);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block;width:fit-content;margin:20px auto 8px;padding:5.85px 16px 6.85px;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1;}
+  .brand-logo{text-decoration:none;background:#fff;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.12);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block;width:fit-content;margin:40px auto 8px;padding:5.85px 16px 6.85px;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1;}
   .brand-logo .bl-row{display:flex;align-items:baseline;justify-content:center;padding-bottom:0;line-height:.82;border-bottom:1px solid #8a8a8a;}
   .brand-logo .bl-t{font-size:23.5px;color:#aa003e;margin-right:4px;}
   .brand-logo .bl-s{font-size:13.5px;letter-spacing:.3em;margin-right:-.3em;color:#2d2d2b;}
@@ -270,6 +271,7 @@
   .type-toggle button[aria-pressed="true"].t-maint{ background:var(--maint-soft); color:var(--maint); border-color:var(--maint); }
   .type-toggle button[aria-pressed="true"].t-cost{ background:var(--warn-soft); color:var(--warn); border-color:var(--warn); }
   .field{ display:flex; flex-direction:column; gap:5px; margin-bottom:12px; }
+  .field[hidden]{ display:none; }
   .field label{ font-size:12px; font-weight:500; color:var(--ink-muted); }
   .field input, .field textarea{
     font-family:inherit; font-size:15px; padding:10px 11px; border-radius:10px;
@@ -305,13 +307,49 @@
   .costrow .bar i{ display:block; height:100%; background:var(--accent); border-radius:4px; }
   .costrow .am{ font-weight:700; text-align:right; }
   .cost-empty{ font-size:12.5px; color:var(--ink-muted); padding:6px 0 4px; }
-  /* 内訳の行 */
-  .itemrow{ display:grid; grid-template-columns:1fr 84px auto; gap:6px; margin-bottom:6px; align-items:center; }
-  .itemrow input, .itemrow select{ min-width:0; font-family:inherit; font-size:14px; padding:8px 9px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--ink); width:100%; }
-  .itemrow .grp{ grid-column:1 / 3; }
-  .itemrow .del{ border:none; background:transparent; color:var(--ink-faint); font-size:20px; line-height:1; cursor:pointer; padding:4px 8px; }
-  .itemrow + .itemrow{ margin-top:2px; padding-top:6px; border-top:1px dashed var(--border); }
+  .costrow.major .nm{ color:var(--ink); font-weight:700; }
+  .costrow.major + .costrow.major{ margin-top:4px; }
+  .costsubs{ display:flex; flex-wrap:wrap; gap:2px 12px; padding:0 0 4px 12px; font-size:11px; color:var(--ink-muted); }
+  .costsubs b{ font-weight:500; color:var(--ink); }
+  .costpanel .per{ cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px; }
+  .costpanel .per .ex{ margin-left:4px; }
   .btn-add{ border:1px dashed var(--border); background:transparent; color:var(--ink-muted); font-size:13px; padding:8px; border-radius:10px; cursor:pointer; width:100%; margin-bottom:8px; }
+
+  /* 大分類ボタン(入力画面) */
+  .major-toggle{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .major-toggle button{ padding:10px 2px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink-muted); font-weight:700; font-size:12.5px; cursor:pointer; }
+  .major-toggle button[aria-pressed="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .major-toggle button[aria-pressed="true"].m-fuel{ background:var(--fuel-soft); color:var(--fuel); border-color:var(--fuel); }
+  .sub-add{ display:flex; gap:6px; margin-top:6px; }
+  .sub-add[hidden]{ display:none; }
+  .sub-add input{ flex:1; min-width:0; }
+  .sub-add button{ flex:none; padding:0 14px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink); font-weight:700; cursor:pointer; }
+  .field .err-msg{ font-size:11.5px; color:var(--warn); min-height:0; }
+  .scan-tips{ font-size:11.5px; color:var(--ink-muted); line-height:1.6; margin:0 0 6px; }
+  .scan-fail{ display:flex; gap:8px; margin:0 0 10px; }
+  .scan-fail[hidden]{ display:none; }
+
+  /* 記録カード(経費) */
+  .card.cost.m-maint .stripe{ background:var(--maint); }
+  .card.cost.m-maint .kind{ background:var(--maint-soft); color:var(--maint); }
+  .card.cost.m-fixed .stripe{ background:var(--accent); }
+  .card.cost.m-fixed .kind{ background:var(--accent-soft); color:var(--accent); }
+
+  /* 小分類の管理・月平均の選択 */
+  .mgr-group{ margin-bottom:16px; }
+  .mgr-group h3{ font-size:13px; font-weight:700; margin:0 0 6px; }
+  .mgr-row{ display:flex; align-items:center; gap:6px; padding:7px 0; border-top:1px solid var(--border); font-size:14px; }
+  .mgr-row .nm{ flex:1; min-width:0; background:none; border:none; text-align:left; font:inherit; color:var(--ink); padding:4px 0; cursor:pointer; }
+  .mgr-row .nm small{ color:var(--ink-faint); font-size:11px; margin-left:6px; }
+  .mgr-row .mv{ border:1px solid var(--border); background:var(--surface); color:var(--ink-muted); width:30px; height:30px; border-radius:8px; cursor:pointer; font-size:13px; }
+  .mgr-row .mv:disabled{ opacity:.3; cursor:default; }
+  .mgr-row .lock{ font-size:11px; color:var(--ink-faint); }
+  .mgr-edit{ background:var(--surface-2); border-radius:12px; padding:12px; margin:4px 0 8px; }
+  .mgr-edit .field{ margin-bottom:10px; }
+  .mgr-edit .msg{ font-size:12px; color:var(--warn); margin:0 0 8px; min-height:1em; }
+  .chk-row{ display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--border); font-size:14px; cursor:pointer; }
+  .chk-row input{ width:20px; height:20px; flex:none; }
+  .chk-row small{ color:var(--ink-faint); font-size:11px; }
 
   :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
@@ -385,7 +423,7 @@
       <h2>記録</h2>
       <div class="chips" role="group" aria-label="絞り込み">
         <button class="chip" data-filter="fuel" aria-pressed="true">給油</button>
-        <button class="chip" data-filter="cost" aria-pressed="false">その他</button>
+        <button class="chip" data-filter="cost" aria-pressed="false">経費</button>
         <button class="chip" data-filter="all" aria-pressed="false">すべて</button>
       </div>
     </div>
@@ -411,17 +449,39 @@
 
 <div class="overlay" id="settingsOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <h2 id="settingsTitle">バックアップ</h2>
+    <h2 id="settingsTitle">設定</h2>
+    <div class="stack" style="margin-bottom:18px">
+      <button type="button" class="btn" id="btnOpenMgr">経費の小分類を管理する</button>
+    </div>
+    <h2>バックアップ</h2>
     <p class="settings-text">記録はこのスマホの中に保存されています。機種変更や万一の消失に備えて、定期的にファイルに書き出しておくと安心です。書き出したファイルを読み込めば、記録を元に戻せます。</p>
     <div class="stack">
       <button type="button" class="btn primary" id="btnExport">記録をファイルに書き出す</button>
       <button type="button" class="btn" id="btnImportFile">ファイルから読み込む</button>
     </div>
     <div class="settings-msg" id="settingsMsg" role="status"></div>
-    <a class="brand-logo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="bl-row"><span class="bl-t">T</span><span class="bl-s">-SEARCH</span></span></a>
-    <div class="app-ver">ver 2026.12.14</div>
     <div class="sheet-actions"><button type="button" class="btn" id="btnSettingsClose">閉じる</button></div>
+    <a class="brand-logo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="bl-row"><span class="bl-t">T</span><span class="bl-s">-SEARCH</span></span></a>
+    <div class="app-ver">ver 2026.12.15</div>
     <input type="file" id="fileInput" accept="application/json,.json" hidden>
+  </div>
+</div>
+
+<div class="overlay" id="avgOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="avgTitle">
+    <h2 id="avgTitle">一般維持経費（月平均）に入れる項目</h2>
+    <p class="settings-text">チェックした小分類だけで月平均を計算します。年1回の車検や税・保険を外すと、ふだん自分で調整できる分の目安になります。合計の金額と記録そのものは変わりません。</p>
+    <div id="avgList"></div>
+    <div class="sheet-actions" style="margin-top:14px"><button type="button" class="btn primary" id="btnAvgClose">閉じる</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="mgrOverlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mgrTitle">
+    <h2 id="mgrTitle">経費の小分類</h2>
+    <p class="settings-text">名前をタップすると、名前の変更・大分類の移動・月平均に入れるか・削除ができます。↑↓で並べ替え。名前の変更と移動は過去の記録にも反映されます。</p>
+    <div id="mgrList"></div>
+    <div class="sheet-actions" style="margin-top:6px"><button type="button" class="btn primary" id="btnMgrClose">閉じる</button></div>
   </div>
 </div>
 
@@ -429,19 +489,30 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <h2 id="sheetTitle">記録を追加</h2>
     <div class="scan-wrap" id="scanWrap">
-      <button type="button" class="scan-btn" id="btnScan">📷 写真から入力(レシート・請求書)</button>
+      <button type="button" class="scan-btn" id="btnScan">📷 写真・PDFから入力(レシート・請求書)</button>
+      <p class="scan-tips">撮り方のコツ：書類は1枚だけ・真上から・明るい所で・ほかの紙を写さない。<br>読み取りは補助機能です。保存の前に内容を確認してください。</p>
       <div class="scan-msg" id="scanMsg" role="status"></div>
-      <input type="file" id="scanInput" accept="image/*" hidden>
-    </div>
-    <div class="type-toggle">
-      <button type="button" class="t-fuel" data-type="fuel" aria-pressed="true">⛽ 給油</button>
-      <button type="button" class="t-maint" id="btnTypeMaint" data-type="maintenance" aria-pressed="false" hidden>🔧 整備・車検</button>
-      <button type="button" class="t-cost" data-type="cost" aria-pressed="false">💴 その他の支出</button>
+      <div class="scan-fail" id="scanFail" hidden>
+        <button type="button" class="btn primary" id="btnScanRetry">もう一度撮る</button>
+        <button type="button" class="btn" id="btnScanManual">手で入力する</button>
+      </div>
+      <input type="file" id="scanInput" accept="image/*,application/pdf" hidden>
     </div>
     <form id="entryForm">
       <div class="field">
         <label for="f-date">日付</label>
-        <input type="date" id="f-date" required>
+        <input type="date" id="f-date">
+        <div class="err-msg" id="dateMsg" role="status"></div>
+      </div>
+
+      <div class="field">
+        <label>大分類</label>
+        <div class="major-toggle" id="majorToggle">
+          <button type="button" class="m-fuel" data-major="fuel" aria-pressed="true">⛽ 燃料</button>
+          <button type="button" data-major="maint" aria-pressed="false">🔧 整備</button>
+          <button type="button" data-major="fixed" aria-pressed="false">📄 固定費</button>
+          <button type="button" data-major="other" aria-pressed="false">💴 その他</button>
+        </div>
       </div>
 
       <div class="field" id="field-odo">
@@ -459,26 +530,23 @@
       </div>
 
       <div id="costFields" hidden>
-        <div class="field" id="costCatField" hidden>
-          <label for="f-category">費用の種類</label>
-          <select id="f-category"></select>
+        <div class="field">
+          <label for="f-sub">小分類</label>
+          <select id="f-sub"></select>
+          <div class="sub-add" id="subAdd" hidden>
+            <input type="text" id="f-sub-new" maxlength="20" placeholder="新しい小分類の名前">
+            <button type="button" id="btnSubAdd">追加</button>
+          </div>
+          <div class="err-msg" id="subMsg" role="status"></div>
         </div>
         <div class="field">
-          <label for="f-cost-amount">金額(円)</label>
+          <label for="f-cost-amount">金額(円・税込)</label>
           <input type="number" id="f-cost-amount" inputmode="numeric" min="0" step="1" placeholder="例: 8000">
+          <div class="err-msg" id="amountMsg" role="status"></div>
         </div>
-      </div>
-
-      <div id="maintFields" hidden>
-        <div class="field" style="margin-bottom:6px">
-          <label>内訳(任意)・請求書の行をそのまま入れられます</label>
-        </div>
-        <div id="itemsWrap"></div>
-        <button type="button" class="btn-add" id="btnAddItem">+ 行を追加</button>
         <div class="field">
-          <label for="f-maint-amount">合計金額(円)</label>
-          <input type="number" id="f-maint-amount" inputmode="numeric" min="0" step="1" placeholder="内訳がなければ合計だけでも可">
-          <div class="computed" id="maintComputed"></div>
+          <label for="f-payee">請求元(任意)</label>
+          <input type="text" id="f-payee" maxlength="60" placeholder="例: 静岡日産自動車 富士宮店">
         </div>
       </div>
 
@@ -531,8 +599,22 @@
   var STORE_KEY = 'pitlog.v1';
   // 写真読み取り用 Cloudflare Worker の URL (設定するまで空 = 読み取りボタンは「準備中」表示)
   var SCAN_URL = 'https://pit-log-scan.tsearch-office.workers.dev/';
-  var COST_CATEGORIES = ['駐車場','ローン','保険','税金','高速・ETC','洗車・用品','その他'];
-  var GROUPS = { work:'整備費', legal:'法定費用' };
+  // 経費の大分類(4つで固定)と小分類の初期リスト
+  var MAJORS = [
+    { key:'fuel',  name:'燃料' },
+    { key:'maint', name:'整備' },
+    { key:'fixed', name:'固定費' },
+    { key:'other', name:'その他' }
+  ];
+  var MAJOR_NAME = { fuel:'燃料', maint:'整備', fixed:'固定費', other:'その他' };
+  var FUEL_SUB = '給油';
+  var DEFAULT_SUBS = [
+    ['maint','車検'], ['maint','点検'], ['maint','修理'], ['maint','オイル交換'], ['maint','タイヤ'], ['maint','バッテリー'], ['maint','消耗品（ワイパーなど）'],
+    ['fixed','自動車税'], ['fixed','任意保険'], ['fixed','駐車場（月極）'], ['fixed','ローン・リース'], ['fixed','会費（JAFなど）'],
+    ['other','高速代'], ['other','駐車料金（出先）'], ['other','洗車'], ['other','用品'], ['other','その他']
+  ];
+  var SUBS_KEY = 'pitlog.subs';
+  var FUEL_AVG_KEY = 'pitlog.fuelAvg';
   var INITIAL_ENTRIES = [
   {
     "amount": null,
@@ -673,7 +755,7 @@
     fab: document.getElementById('fabAdd'),
     overlay: document.getElementById('overlay'),
     sheetTitle: document.getElementById('sheetTitle'),
-    typeBtns: Array.prototype.slice.call(document.querySelectorAll('.type-toggle button')),
+    majorBtns: Array.prototype.slice.call(document.querySelectorAll('#majorToggle button')),
     form: document.getElementById('entryForm'),
     fDate: document.getElementById('f-date'),
     fieldDistance: document.getElementById('field-distance'),
@@ -686,13 +768,15 @@
     fEffPreview: document.getElementById('f-eff-preview'),
     fNote: document.getElementById('f-note'),
     costFields: document.getElementById('costFields'),
-    fCategory: document.getElementById('f-category'),
+    fSub: document.getElementById('f-sub'),
+    subAdd: document.getElementById('subAdd'),
+    fSubNew: document.getElementById('f-sub-new'),
+    btnSubAdd: document.getElementById('btnSubAdd'),
+    subMsg: document.getElementById('subMsg'),
     fCostAmount: document.getElementById('f-cost-amount'),
-    maintFields: document.getElementById('maintFields'),
-    itemsWrap: document.getElementById('itemsWrap'),
-    btnAddItem: document.getElementById('btnAddItem'),
-    fMaintAmount: document.getElementById('f-maint-amount'),
-    maintComputed: document.getElementById('maintComputed'),
+    amountMsg: document.getElementById('amountMsg'),
+    fPayee: document.getElementById('f-payee'),
+    dateMsg: document.getElementById('dateMsg'),
     costTotal: document.getElementById('costTotal'),
     costSub: document.getElementById('costSub'),
     costRows: document.getElementById('costRows'),
@@ -723,11 +807,94 @@
     filter: 'fuel',
     editingId: null,
     currentType: 'fuel',
+    currentMajor: 'fuel',
     costRange: 'year',
     deleteArmed: false,
     scanned: false,
-    showCat: false
+    subs: []
   };
+
+  /* ---------- 小分類のリスト ---------- */
+  // 1件 = { name, major('maint'|'fixed'|'other'), avg(月平均に入れるか), deleted(削除済みでも過去の記録の集計用に残す) }
+  // 記録には小分類の名前(sub)だけを持たせ、大分類はこのリストから引く。燃料(給油)は固定でリストに入れない
+  function defaultSubs(){
+    return DEFAULT_SUBS.map(function(d){ return { name:d[1], major:d[0], avg: !(d[0] === 'fixed' || d[1] === '車検') }; });
+  }
+  function cleanSubs(list){
+    var seen = {}, out = [];
+    (Array.isArray(list) ? list : []).forEach(function(s){
+      if (!s || typeof s.name !== 'string') return;
+      var name = s.name.trim();
+      if (!name || name === FUEL_SUB || seen[name]) return;
+      seen[name] = true;
+      out.push({ name:name, major: (s.major === 'maint' || s.major === 'fixed') ? s.major : 'other', avg: s.avg !== false, deleted: s.deleted === true });
+    });
+    return out;
+  }
+  function loadSubs(){
+    var raw = null;
+    try { raw = localStorage.getItem(SUBS_KEY); } catch(e){}
+    var list = null;
+    if (raw){ try { list = cleanSubs(JSON.parse(raw)); } catch(e){} }
+    state.subs = (list && list.length) ? list : defaultSubs();
+  }
+  function saveSubs(){ try { localStorage.setItem(SUBS_KEY, JSON.stringify(state.subs)); } catch(e){} }
+  function getFuelAvg(){ try { return localStorage.getItem(FUEL_AVG_KEY) !== '0'; } catch(e){ return true; } }
+  function setFuelAvg(v){ try { localStorage.setItem(FUEL_AVG_KEY, v ? '1' : '0'); } catch(e){} }
+  function findSub(name){ for (var i = 0; i < state.subs.length; i++){ if (state.subs[i].name === name) return state.subs[i]; } return null; }
+  function liveSubs(major){ return state.subs.filter(function(s){ return !s.deleted && (!major || s.major === major); }); }
+  function subOf(e){ return e.type === 'fuel' ? FUEL_SUB : (e.sub || 'その他'); }
+  function majorOf(e){
+    if (e.type === 'fuel') return 'fuel';
+    var s = findSub(subOf(e));
+    return s ? s.major : 'other';
+  }
+  function inAvg(e){
+    if (e.type === 'fuel') return getFuelAvg();
+    var s = findSub(subOf(e));
+    return s ? s.avg !== false : true;
+  }
+  function countRecords(name){ return state.entries.filter(function(e){ return e.type !== 'fuel' && subOf(e) === name; }).length; }
+  // 記録が使っている小分類がリストにないとき(読み込んだバックアップなど)は「その他」の大分類で足しておく
+  function ensureSubsForEntries(){
+    var changed = false;
+    state.entries.forEach(function(e){
+      if (e.type === 'fuel') return;
+      var n = subOf(e);
+      if (!findSub(n)){ state.subs.push({ name:n, major:'other', avg:true, deleted:false }); changed = true; }
+    });
+    if (changed) saveSubs();
+  }
+
+  // 以前の「その他の支出」「整備・車検」の記録を、メモ(と以前の種類)の言葉で小分類に振り分ける。当てはまらなければ「その他」
+  var SUB_RULES = [
+    [/車検/, '車検'], [/点検/, '点検'], [/オイル/, 'オイル交換'], [/タイヤ/, 'タイヤ'], [/バッテリ/, 'バッテリー'],
+    [/ワイパー|消耗|エレメント|フィルタ|ウォッシャ|電球|バルブ/, '消耗品（ワイパーなど）'], [/修理|板金|交換|故障/, '修理'],
+    [/自動車税|軽自動車税|重量税|税金|納税/, '自動車税'], [/任意保険|自動車保険|損害保険|損保|保険/, '任意保険'],
+    [/月極|月極め/, '駐車場（月極）'], [/ローン|リース|割賦/, 'ローン・リース'], [/JAF|ＪＡＦ|会費|年会費/i, '会費（JAFなど）'],
+    [/高速|ETC|ＥＴＣ|有料道路|通行料/i, '高速代'], [/駐車|パーキング|コインP|ｺｲﾝP/i, '駐車料金（出先）'],
+    [/洗車/, '洗車'], [/用品|カー用品|オートバックス|イエローハット/, '用品']
+  ];
+  var OLD_CATEGORY = { '駐車場':'駐車料金（出先）', 'ローン':'ローン・リース', '保険':'任意保険', '税金':'自動車税', '高速・ETC':'高速代', '洗車・用品':'洗車' };
+  function guessSub(text){
+    var t = String(text || '');
+    for (var i = 0; i < SUB_RULES.length; i++){ if (SUB_RULES[i][0].test(t)){ var n = SUB_RULES[i][1]; return findSub(n) && !findSub(n).deleted ? n : null; } }
+    return null;
+  }
+  function migrateEntries(list){
+    var changed = false;
+    list.forEach(function(e){
+      if (e.type === 'fuel') return;
+      if (e.type === 'cost' && typeof e.sub === 'string' && e.sub) return;
+      var sub = guessSub(e.note);
+      if (!sub && e.type === 'cost' && OLD_CATEGORY[e.category] && findSub(OLD_CATEGORY[e.category])) sub = OLD_CATEGORY[e.category];
+      e.type = 'cost';
+      e.sub = sub || 'その他';
+      delete e.category;
+      changed = true;
+    });
+    return changed;
+  }
 
   var fOdo = document.getElementById('f-odo');
   var fieldOdo = document.getElementById('field-odo');
@@ -836,11 +1003,6 @@
   function amountOf(e){
     return (typeof e.amount === 'number' && isFinite(e.amount)) ? e.amount : 0;
   }
-  function costLabel(e){
-    if (e.type === 'fuel') return '給油';
-    if (e.type === 'maintenance') return '整備・車検';
-    return e.category || (e.note ? e.note.trim() : '') || 'その他';
-  }
 
   function renderCosts(entries){
     var year = todayISO.slice(0,4);
@@ -848,58 +1010,85 @@
       return amountOf(e) > 0 && (state.costRange === 'all' || (e.date || '').slice(0,4) === year);
     });
     var total = list.reduce(function(s,e){ return s + amountOf(e); }, 0);
-    var by = {};
-    list.forEach(function(e){ var k = costLabel(e); by[k] = (by[k] || 0) + amountOf(e); });
-    var keys = Object.keys(by).sort(function(a,b){ if (a==='給油') return -1; if (b==='給油') return 1; return by[b] - by[a]; });
+    var avgTotal = list.filter(inAvg).reduce(function(s,e){ return s + amountOf(e); }, 0);
+    // 大分類ごと → 小分類ごとに集計
+    var byMajor = {}, bySub = {};
+    list.forEach(function(e){
+      var m = majorOf(e), n = subOf(e);
+      byMajor[m] = (byMajor[m] || 0) + amountOf(e);
+      if (!bySub[m]) bySub[m] = {};
+      bySub[m][n] = (bySub[m][n] || 0) + amountOf(e);
+    });
 
     els.costRangeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.range === state.costRange ? 'true' : 'false'); });
-    var sub = '', per = '';
+    var period = '', months = 1;
     if (total > 0){
-      var months;
       if (state.costRange === 'year'){
         var sd = getStart() || (list.map(function(e){ return e.date; }).sort()[0] || '');
         var fromM = (sd.slice(0,4) === year) ? parseInt(sd.slice(5,7), 10) : 1;
         months = Math.max(1, parseInt(todayISO.slice(5,7), 10) - fromM + 1);
-        sub = year + '年';
+        period = year + '年';
       } else {
         var first = list.map(function(e){ return e.date; }).sort()[0];
         var fy = parseInt(first.slice(0,4),10), fm = parseInt(first.slice(5,7),10);
         var ty = parseInt(todayISO.slice(0,4),10), tm = parseInt(todayISO.slice(5,7),10);
         months = Math.max(1, (ty - fy) * 12 + (tm - fm) + 1);
-        sub = first.slice(0,4) + '/' + fm + '〜';
+        period = first.slice(0,4) + '/' + fm + '〜';
       }
-      per = '（月平均' + yen(total / months) + '）';
     }
     els.costTotal.innerHTML = '';
     if (total > 0){
       els.costTotal.appendChild(document.createTextNode(Math.round(total).toLocaleString('ja-JP')));
       var us = document.createElement('span'); us.className = 'unit'; us.textContent = '円'; els.costTotal.appendChild(us);
+      // 一般維持経費(月平均): 選んだ小分類だけで計算。タップで入れる項目を選ぶ
+      var ps = document.createElement('span'); ps.className = 'per'; ps.setAttribute('role','button'); ps.tabIndex = 0;
+      ps.setAttribute('aria-label','一般維持経費に入れる項目を選ぶ');
+      ps.textContent = '（一般維持経費 月平均' + yen(avgTotal / months) + '）';
+      if (someExcluded()){ var ex = document.createElement('span'); ex.className = 'ex'; ex.textContent = '※一部除く'; ps.appendChild(ex); }
+      ps.addEventListener('click', openAvg);
+      ps.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openAvg(); } });
+      els.costTotal.appendChild(ps);
     } else {
       els.costTotal.appendChild(document.createTextNode('—'));
     }
-    if (per){ var ps = document.createElement('span'); ps.className = 'per'; ps.textContent = per; els.costTotal.appendChild(ps); }
-    document.getElementById('costPeriod').textContent = sub || (state.costRange === 'year' ? year + '年' : '');
+    document.getElementById('costPeriod').textContent = period || (state.costRange === 'year' ? year + '年' : '');
     els.costSub.textContent = '';
     els.costSub.hidden = true;
 
     els.costRows.innerHTML = '';
+    var keys = MAJORS.map(function(m){ return m.key; }).filter(function(k){ return byMajor[k] > 0; });
     if (!keys.length){
       var empty = document.createElement('div'); empty.className = 'cost-empty';
       empty.textContent = '金額のある記録がまだありません';
       els.costRows.appendChild(empty);
       return;
     }
-    var max = Math.max.apply(null, keys.map(function(k){ return by[k]; }));
+    // 横棒は、いちばん大きい大分類を100%とした金額比較
+    var max = Math.max.apply(null, keys.map(function(k){ return byMajor[k]; }));
     keys.forEach(function(k){
-      var row = document.createElement('div'); row.className = 'costrow';
-      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = k;
+      var row = document.createElement('div'); row.className = 'costrow major';
+      var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = MAJOR_NAME[k];
       var bar = document.createElement('div'); bar.className = 'bar';
-      var fill = document.createElement('i'); fill.style.width = Math.max(3, by[k] / max * 100) + '%';
+      var fill = document.createElement('i'); fill.style.width = Math.max(3, byMajor[k] / max * 100) + '%';
       bar.appendChild(fill);
-      var am = document.createElement('div'); am.className = 'am mono'; am.textContent = yen(by[k]);
+      var am = document.createElement('div'); am.className = 'am mono'; am.textContent = yen(byMajor[k]);
       row.appendChild(nm); row.appendChild(bar); row.appendChild(am);
       els.costRows.appendChild(row);
+      if (k === 'fuel') return;
+      var subs = Object.keys(bySub[k]).sort(function(a,b){ return bySub[k][b] - bySub[k][a]; });
+      var line = document.createElement('div'); line.className = 'costsubs';
+      subs.forEach(function(n){
+        var sp = document.createElement('span');
+        sp.appendChild(document.createTextNode(n + ' '));
+        var b = document.createElement('b'); b.className = 'mono'; b.textContent = yen(bySub[k][n]); sp.appendChild(b);
+        line.appendChild(sp);
+      });
+      els.costRows.appendChild(line);
     });
+  }
+  function someExcluded(){
+    if (!getFuelAvg()) return true;
+    return state.subs.some(function(s){ return s.avg === false && (!s.deleted || countRecords(s.name) > 0); });
   }
 
   els.costRangeBtns.forEach(function(b){
@@ -1019,14 +1208,14 @@
     filtered.forEach(function(e){
       var card = document.createElement('button');
       card.type = 'button';
-      card.className = 'card ' + e.type;
+      card.className = 'card ' + e.type + (e.type === 'cost' ? ' m-' + majorOf(e) : '');
       var stripe = document.createElement('div'); stripe.className='stripe'; card.appendChild(stripe);
       var body = document.createElement('div'); body.className='body';
 
       var row1 = document.createElement('div'); row1.className='row1';
       var date = document.createElement('div'); date.className='date mono';
       date.textContent = fmtDateLong(e.date) + ((e.type === 'fuel' && typeof e.odometerKm === 'number') ? '\u3000' + num(e.odometerKm,0) + 'km' : '');
-      var kind = document.createElement('div'); kind.className='kind'; kind.textContent = e.type==='fuel' ? '給油' : (e.type==='cost' ? (e.category || 'その他') : '整備');
+      var kind = document.createElement('div'); kind.className='kind'; kind.textContent = e.type==='fuel' ? '給油' : MAJOR_NAME[majorOf(e)] + '・' + subOf(e);
       row1.appendChild(date); row1.appendChild(kind);
       body.appendChild(row1);
 
@@ -1064,29 +1253,16 @@
           }
           body.appendChild(r4);
         }
-      } else if (e.type === 'cost'){
+      } else {
         var cmain = document.createElement('div'); cmain.className='main mono';
         cmain.textContent = (typeof e.amount === 'number') ? yen(e.amount) : '金額未記録';
         body.appendChild(cmain);
-        if (e.note){
-          var cmeta = document.createElement('div'); cmeta.className='meta'; cmeta.textContent = e.note;
+        var cparts = [];
+        if (e.payee) cparts.push(e.payee);
+        if (e.note) cparts.push(e.note);
+        if (cparts.length){
+          var cmeta = document.createElement('div'); cmeta.className='meta'; cmeta.textContent = cparts.join('　/　');
           body.appendChild(cmeta);
-        }
-      } else {
-        var mmain = document.createElement('div'); mmain.className='main'; mmain.textContent = e.note || '整備記録';
-        body.appendChild(mmain);
-        var mparts = [];
-        if (typeof e.amount === 'number') mparts.push(yen(e.amount));
-        if (Array.isArray(e.items) && e.items.length){
-          var sums = {};
-          e.items.forEach(function(it){ var g = it.group === 'legal' ? 'legal' : 'work'; sums[g] = (sums[g]||0) + (typeof it.amount==='number' ? it.amount : 0); });
-          if (sums.legal) mparts.push('法定 ' + yen(sums.legal));
-          if (sums.work) mparts.push('整備 ' + yen(sums.work));
-        }
-        if (typeof e.distanceKm === 'number') mparts.push(num(e.distanceKm,0) + ' km 時点');
-        if (mparts.length){
-          var mmeta = document.createElement('div'); mmeta.className='meta mono'; mmeta.textContent = mparts.join('  ·  ');
-          body.appendChild(mmeta);
         }
       }
 
@@ -1100,23 +1276,70 @@
 
   function setType(t){
     state.currentType = t;
-    els.typeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.type===t ? 'true':'false'); });
     els.fuelFields.hidden = (t !== 'fuel');
-    els.maintFields.hidden = (t !== 'maintenance');
     els.costFields.hidden = (t !== 'cost');
     els.fieldDistance.hidden = (t === 'cost');
     fieldOdo.hidden = (t !== 'fuel');
-    els.fieldDistance.querySelector('label').textContent = t==='fuel' ? '走行距離(前回給油から)' : '走行距離(任意)';
-    els.noteLabel.textContent = t==='maintenance' ? '内容(件名)' : (t==='cost' ? '内容(メモ)' : 'メモ(任意)');
-    els.fNote.required = (t === 'maintenance' || t === 'cost');
-    els.fNote.placeholder = t==='maintenance' ? '例: 車検、オイル交換' : (t==='cost' ? '例: 車検、駐車場、保険' : '任意');
-    costCatField.hidden = !(t === 'cost' && state.showCat);
-    els.fCostAmount.required = (t === 'cost');
+    els.fieldDistance.querySelector('label').textContent = '走行距離(前回給油から)';
+    els.noteLabel.textContent = 'メモ(任意・集計には使いません)';
+    els.fNote.required = false;
+    els.fNote.placeholder = t==='cost' ? '例: メンテプロパック込み' : '任意';
   }
 
-  els.typeBtns.forEach(function(b){
-    b.addEventListener('click', function(){ setType(b.dataset.type); });
+  // 大分類ボタン: 燃料なら給油の入力、それ以外は経費の入力(小分類・金額・請求元)
+  function setMajor(m, keepSub){
+    state.currentMajor = m;
+    els.majorBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.major === m ? 'true' : 'false'); });
+    setType(m === 'fuel' ? 'fuel' : 'cost');
+    if (m !== 'fuel') fillSubSelect(m, keepSub);
+    els.subMsg.textContent = '';
+  }
+  var ADD_OPT = '__add__';
+  function fillSubSelect(m, want){
+    var sel = els.fSub;
+    sel.innerHTML = '';
+    var list = liveSubs(m);
+    // 編集中の記録の小分類が、削除済みや別の大分類のときも選べるように足す
+    if (want && !list.some(function(s){ return s.name === want; })){
+      var o0 = document.createElement('option'); o0.value = want; o0.textContent = want + '（' + (findSub(want) && findSub(want).deleted ? '削除済み' : 'ほかの大分類') + '）'; sel.appendChild(o0);
+    }
+    list.forEach(function(s){ var o = document.createElement('option'); o.value = s.name; o.textContent = s.name; sel.appendChild(o); });
+    var oa = document.createElement('option'); oa.value = ADD_OPT; oa.textContent = '＋ 小分類を追加…'; sel.appendChild(oa);
+    var pick = want || (m === 'other' && list.some(function(s){ return s.name === 'その他'; }) ? 'その他' : (list[0] ? list[0].name : ''));
+    sel.value = pick || ADD_OPT;
+    els.subAdd.hidden = sel.value !== ADD_OPT;
+    if (sel.value === ADD_OPT) els.fSubNew.value = '';
+  }
+  els.majorBtns.forEach(function(b){
+    b.addEventListener('click', function(){ setMajor(b.dataset.major); });
   });
+  els.fSub.addEventListener('change', function(){
+    els.subMsg.textContent = '';
+    els.subAdd.hidden = els.fSub.value !== ADD_OPT;
+    if (els.fSub.value === ADD_OPT){ els.fSubNew.value = ''; els.fSubNew.focus(); }
+  });
+  // 新しい小分類を作る(同じ名前は作れない。以前に削除した名前なら、この大分類で復活させる)
+  function addSub(name, major){
+    name = String(name || '').trim();
+    if (!name) return { error:'名前を入れてください' };
+    if (name === FUEL_SUB || name === ADD_OPT) return { error:'「' + name + '」は使えない名前です' };
+    var s = findSub(name);
+    if (s && !s.deleted) return { error:'「' + name + '」はすでにあります（' + MAJOR_NAME[s.major] + '）' };
+    if (s){ s.deleted = false; s.major = major; }
+    else state.subs.push({ name:name, major:major, avg: major !== 'fixed', deleted:false });
+    saveSubs();
+    return { ok:true, name:name };
+  }
+  els.btnSubAdd.addEventListener('click', function(){
+    var r = addSub(els.fSubNew.value, state.currentMajor);
+    if (r.error){ els.subMsg.textContent = r.error; return; }
+    fillSubSelect(state.currentMajor, r.name);
+    els.subMsg.textContent = '';
+    render();
+  });
+  els.fCostAmount.addEventListener('input', function(){ els.amountMsg.textContent = ''; });
+  els.fDate.addEventListener('input', function(){ els.dateMsg.textContent = ''; });
+  els.fSubNew.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); els.btnSubAdd.click(); } });
 
   /* ---------- メーターから走行距離を自動計算 ---------- */
 
@@ -1193,65 +1416,12 @@
   els.fDistance.addEventListener('input', recalcEffPreview);
 
 
-  /* ---------- 内訳の行 ---------- */
-
-  COST_CATEGORIES.forEach(function(c){
-    var o = document.createElement('option'); o.value = c; o.textContent = c; els.fCategory.appendChild(o);
-  });
-
-  function addItemRow(item){
-    item = item || {};
-    var row = document.createElement('div'); row.className = 'itemrow';
-    var label = document.createElement('input'); label.type = 'text'; label.placeholder = '項目(例: 自賠責保険料)'; label.className = 'it-label';
-    label.value = item.label || '';
-    var amt = document.createElement('input'); amt.type = 'number'; amt.inputMode = 'numeric'; amt.min = '0'; amt.step = '1'; amt.placeholder = '金額'; amt.className = 'it-amount';
-    amt.value = (typeof item.amount === 'number') ? item.amount : '';
-    var del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.setAttribute('aria-label','この行を削除'); del.textContent = '×';
-    var grp = document.createElement('select'); grp.className = 'grp it-group';
-    Object.keys(GROUPS).forEach(function(k){ var o = document.createElement('option'); o.value = k; o.textContent = GROUPS[k]; grp.appendChild(o); });
-    grp.value = item.group === 'legal' ? 'legal' : 'work';
-    row.appendChild(label); row.appendChild(amt); row.appendChild(del); row.appendChild(grp);
-    amt.addEventListener('input', updateMaintTotal);
-    del.addEventListener('click', function(){ row.remove(); updateMaintTotal(); });
-    els.itemsWrap.appendChild(row);
-  }
-
-  function readItems(){
-    var out = [];
-    Array.prototype.forEach.call(els.itemsWrap.querySelectorAll('.itemrow'), function(row){
-      var label = row.querySelector('.it-label').value.trim();
-      var a = row.querySelector('.it-amount').value;
-      var amount = a !== '' ? parseFloat(a) : null;
-      if (typeof amount !== 'number' || isNaN(amount)) amount = null;
-      if (!label && amount === null) return;
-      out.push({ label: label, amount: amount, group: row.querySelector('.it-group').value === 'legal' ? 'legal' : 'work' });
-    });
-    return out;
-  }
-
-  function updateMaintTotal(){
-    var items = readItems();
-    var hasAmount = items.some(function(i){ return i.amount !== null; });
-    if (hasAmount){
-      var sum = items.reduce(function(s,i){ return s + (i.amount || 0); }, 0);
-      els.fMaintAmount.value = sum;
-      els.fMaintAmount.readOnly = true;
-      els.maintComputed.textContent = '内訳の合計から自動計算';
-    } else {
-      els.fMaintAmount.readOnly = false;
-      els.maintComputed.textContent = '';
-    }
-  }
-
-  els.btnAddItem.addEventListener('click', function(){ addItemRow(); });
-
-  function resetItems(){
-    els.itemsWrap.innerHTML = '';
-    els.fMaintAmount.value = '';
-    els.fMaintAmount.readOnly = false;
-    els.maintComputed.textContent = '';
+  function resetCostFields(){
     els.fCostAmount.value = '';
-    els.fCategory.value = 'その他';
+    els.fPayee.value = '';
+    els.amountMsg.textContent = '';
+    els.dateMsg.textContent = '';
+    els.subMsg.textContent = '';
   }
 
   function openAdd(){
@@ -1261,15 +1431,13 @@
     state.scanned = false;
     scanReset(true);
     els.form.reset();
-    resetItems();
+    resetCostFields();
     els.fDate.value = todayISO;
     els.btnDelete.hidden = true;
     resetDeleteBtn();
-    state.showCat = false;
-    btnTypeMaint.hidden = true;
     fOdo.value = ''; els.fDistance.readOnly = false; odoComputed.textContent = '';
     fFull.checked = true;
-    setType('fuel');
+    setMajor('fuel');
     els.ampComputed.textContent = '';
     els.fEffPreview.value = '';
     showSheet();
@@ -1281,9 +1449,8 @@
     els.sheetTitle.textContent = '記録を編集';
     state.scanned = false;
     scanReset(false);
-    state.showCat = (e.type === 'cost' && !!e.category && e.category !== 'その他');
-    btnTypeMaint.hidden = (e.type !== 'maintenance');
-    setType(e.type);
+    resetCostFields();
+    setMajor(majorOf(e), e.type === 'fuel' ? null : subOf(e));
     els.fDate.value = e.date || todayISO;
     els.fDistance.value = (typeof e.distanceKm==='number') ? e.distanceKm : '';
     fOdo.value = (typeof e.odometerKm==='number') ? e.odometerKm : '';
@@ -1292,20 +1459,9 @@
     els.fPrice.value = (typeof e.unitPrice==='number') ? e.unitPrice : '';
     els.fAmount.value = (typeof e.amount==='number') ? e.amount : '';
     els.fNote.value = e.note || '';
-    resetItems();
-    if (e.type === 'maintenance'){
-      (Array.isArray(e.items) ? e.items : []).forEach(addItemRow);
-      els.fMaintAmount.value = (typeof e.amount==='number') ? e.amount : '';
-      updateMaintTotal();
-      if (!(Array.isArray(e.items) && e.items.some(function(i){ return typeof i.amount==='number'; }))){
-        els.fMaintAmount.value = (typeof e.amount==='number') ? e.amount : '';
-      }
-    } else if (e.type === 'cost'){
-      if (COST_CATEGORIES.indexOf(e.category) < 0 && e.category){
-        var o = document.createElement('option'); o.value = e.category; o.textContent = e.category; els.fCategory.appendChild(o);
-      }
-      els.fCategory.value = e.category || 'その他';
+    if (e.type !== 'fuel'){
       els.fCostAmount.value = (typeof e.amount==='number') ? e.amount : '';
+      els.fPayee.value = e.payee || '';
     }
     refreshOdo();
     els.btnDelete.hidden = false;
@@ -1322,14 +1478,15 @@
   function showSheet(){ els.overlay.hidden = false; }
   function hideSheet(){ els.overlay.hidden = true; state.editingId = null; }
 
-  /* ---------- 写真から入力 ---------- */
+  /* ---------- 写真・PDFから入力 ---------- */
 
-  var btnTypeMaint = document.getElementById('btnTypeMaint');
-  var costCatField = document.getElementById('costCatField');
   var scanWrap = document.getElementById('scanWrap');
   var scanBtn = document.getElementById('btnScan');
   var scanInput = document.getElementById('scanInput');
   var scanMsg = document.getElementById('scanMsg');
+  var scanFail = document.getElementById('scanFail');
+  var SCAN_LABEL = '📷 写真・PDFから入力(レシート・請求書)';
+  var PDF_MAX_BYTES = 3000000;
 
   function scanSay(text, isErr){
     scanMsg.textContent = text || '';
@@ -1338,8 +1495,9 @@
   function scanReset(show){
     scanWrap.hidden = !show;
     scanSay('');
+    scanFail.hidden = true;
     scanBtn.disabled = false;
-    scanBtn.textContent = '📷 写真から入力(レシート・請求書)';
+    scanBtn.textContent = SCAN_LABEL;
   }
 
   // 写真を縮小して JPEG の base64 にする(通信量と読み取り料金を抑える)
@@ -1361,17 +1519,38 @@
       img.src = url;
     });
   }
+  // PDF はそのまま base64 にする(1ページの書類を想定。大きすぎるものは手入力へ)
+  function readPdf(file){
+    return new Promise(function(resolve, reject){
+      if (file.size > PDF_MAX_BYTES){ reject(new Error('PDF が大きすぎます（3MBまで）。写真で撮るか、手で入力してください。')); return; }
+      var fr = new FileReader();
+      fr.onload = function(){ resolve(String(fr.result).split(',')[1]); };
+      fr.onerror = function(){ reject(new Error('PDF を開けませんでした。')); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function isPdf(file){ return file && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '')); }
 
   function numOrNull(v){ return (typeof v === 'number' && isFinite(v)) ? v : null; }
+  function strOrEmpty(v){ return (typeof v === 'string') ? v.trim() : ''; }
+  var MAJOR_FROM = { fuel:'fuel', maint:'maint', fixed:'fixed', other:'other', '燃料':'fuel', '整備':'maint', '固定費':'fixed', 'その他':'other' };
 
+  // 何も読めなかったか
+  function scanEmpty(r){
+    if (!r || r.unreadable === true || strOrEmpty(r.note) === '読み取れませんでした') return true;
+    return numOrNull(r.amount) === null && numOrNull(r.liters) === null && numOrNull(r.odometerKm) === null && !strOrEmpty(r.date);
+  }
+
+  // 読めた項目だけを入れる。読めない項目は空欄のまま(推測で埋めない)
   function applyScan(r){
-    var type = (r.type === 'fuel') ? 'fuel' : 'cost';
-    resetItems();
+    var type = (r.type === 'fuel' || r.major === 'fuel' || r.major === '燃料') ? 'fuel' : 'cost';
     fOdo.value = ''; els.fDistance.readOnly = false; odoComputed.textContent = '';
-    setType(type);
-    if (typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) els.fDate.value = r.date;
-    els.fNote.value = (typeof r.note === 'string') ? r.note : '';
+    var dateOk = typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date);
+    els.fDate.value = dateOk ? r.date : '';
+    els.dateMsg.textContent = dateOk ? '' : '日付を読み取れませんでした。保存の前に入れてください。';
+    els.fNote.value = strOrEmpty(r.note);
     if (type === 'fuel'){
+      setMajor('fuel');
       var od = numOrNull(r.odometerKm);
       fOdo.value = od !== null ? od : '';
       refreshOdo();
@@ -1382,16 +1561,29 @@
       els.ampComputed.textContent = '';
       recalcEffPreview();
     } else {
+      // 小分類: 読み取り結果の小分類がリストにあればそれ、なければメモの言葉から推定
+      var sub = strOrEmpty(r.sub), s = sub ? findSub(sub) : null;
+      if (!s || s.deleted){ sub = guessSub(sub + ' ' + strOrEmpty(r.note)); s = sub ? findSub(sub) : null; }
+      var major = s ? s.major : (MAJOR_FROM[strOrEmpty(r.major)] && MAJOR_FROM[strOrEmpty(r.major)] !== 'fuel' ? MAJOR_FROM[strOrEmpty(r.major)] : 'other');
+      setMajor(major, s ? s.name : null);
       var ca = numOrNull(r.amount);
-      els.fCostAmount.value = ca !== null ? ca : '';
+      els.fCostAmount.value = (ca !== null && ca >= 0) ? ca : '';
+      els.fPayee.value = strOrEmpty(r.payee);
     }
     state.scanned = true;
   }
 
-  scanBtn.addEventListener('click', function(){
+  function startScan(){
     if (!SCAN_URL){ scanSay('写真読み取りは準備中です(設定がまだ終わっていません)。', true); return; }
     scanInput.value = '';
     scanInput.click();
+  }
+  scanBtn.addEventListener('click', startScan);
+  document.getElementById('btnScanRetry').addEventListener('click', function(){ scanFail.hidden = true; scanSay(''); startScan(); });
+  document.getElementById('btnScanManual').addEventListener('click', function(){
+    scanFail.hidden = true;
+    scanSay('手で入力してください。', false);
+    if (state.currentMajor !== 'fuel') els.fCostAmount.focus();
   });
 
   scanInput.addEventListener('change', function(){
@@ -1400,13 +1592,15 @@
     scanBtn.disabled = true;
     scanBtn.textContent = '読み取り中…(数十秒かかることがあります)';
     scanSay('');
+    scanFail.hidden = true;
+    var pdf = isPdf(file);
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 90000);
-    shrinkImage(file).then(function(b64){
+    (pdf ? readPdf(file) : shrinkImage(file)).then(function(b64){
       return fetch(SCAN_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: b64, mediaType: 'image/jpeg' }),
+        body: JSON.stringify({ image: b64, mediaType: pdf ? 'application/pdf' : 'image/jpeg' }),
         signal: ctrl ? ctrl.signal : undefined
       });
     }).then(function(res){
@@ -1418,8 +1612,13 @@
         return body;
       });
     }).then(function(r){
+      if (scanEmpty(r)){
+        scanSay('読み取れませんでした。', true);
+        scanFail.hidden = false;
+        return;
+      }
       applyScan(r);
-      scanSay('読み取りました。内容を必ず確認してから保存してください。', false);
+      scanSay('読み取りました。空欄は手で入れ、内容を確認してから保存してください。', false);
     }).catch(function(err){
       var m = (err && err.name === 'AbortError') ? '時間がかかりすぎました。もう一度試してください。'
             : (err && err.message === 'image') ? '写真を開けませんでした。別の写真で試してください。'
@@ -1429,7 +1628,7 @@
     }).then(function(){
       clearTimeout(timer);
       scanBtn.disabled = false;
-      scanBtn.textContent = '📷 写真から入力(レシート・請求書)';
+      scanBtn.textContent = SCAN_LABEL;
     });
   });
 
@@ -1524,14 +1723,17 @@
   els.form.addEventListener('submit', function(ev){
     ev.preventDefault();
     var type = state.currentType;
-    var date = els.fDate.value || todayISO;
+    var date = els.fDate.value;
     var distanceKm = els.fDistance.value !== '' ? parseFloat(els.fDistance.value) : null;
     var note = els.fNote.value.trim();
 
-    if ((type === 'maintenance' || type === 'cost') && !note){
-      els.fNote.focus();
+    // 日付は必須(ふだんは今日が入っている。写真で読めなかったときは空欄)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){
+      els.dateMsg.textContent = '日付を入れてください。';
+      els.fDate.focus();
       return;
     }
+    els.dateMsg.textContent = '';
 
     var data = {
       type: type,
@@ -1551,19 +1753,24 @@
       data.liters = (typeof liters==='number' && !isNaN(liters)) ? liters : null;
       data.unitPrice = (typeof price==='number' && !isNaN(price)) ? price : null;
       data.amount = (typeof amount==='number' && !isNaN(amount)) ? amount : null;
-    } else if (type === 'maintenance'){
-      var items = readItems();
-      var sum = null;
-      if (items.some(function(i){ return i.amount !== null; })) sum = items.reduce(function(s,i){ return s + (i.amount || 0); }, 0);
-      var direct = els.fMaintAmount.value !== '' ? parseFloat(els.fMaintAmount.value) : null;
-      data.liters = null; data.unitPrice = null;
-      data.amount = (sum !== null) ? sum : ((typeof direct==='number' && !isNaN(direct)) ? direct : null);
-      data.items = items;
+      data.sub = undefined; data.payee = undefined;
     } else {
-      var camount = els.fCostAmount.value !== '' ? parseFloat(els.fCostAmount.value) : null;
-      data.liters = null; data.unitPrice = null;
-      data.amount = (typeof camount==='number' && !isNaN(camount)) ? camount : null;
-      data.category = els.fCategory.value;
+      // 経費: 必須は金額だけ(0円は可、マイナスは不可)
+      var raw = els.fCostAmount.value.trim();
+      var camount = raw !== '' ? Number(raw) : NaN;
+      if (raw === '' || !isFinite(camount)){ els.amountMsg.textContent = '金額を入れてください（0円も可）。'; els.fCostAmount.focus(); return; }
+      if (camount < 0){ els.amountMsg.textContent = 'マイナスの金額は入れられません。'; els.fCostAmount.focus(); return; }
+      els.amountMsg.textContent = '';
+      var sub = els.fSub.value;
+      if (sub === ADD_OPT){
+        var r = addSub(els.fSubNew.value, state.currentMajor);
+        if (r.error){ els.subMsg.textContent = r.error + '（または一覧から選んでください）'; els.fSubNew.focus(); return; }
+        sub = r.name;
+      }
+      data.liters = null; data.unitPrice = null; data.odometerKm = undefined; data.full = undefined;
+      data.amount = camount;
+      data.sub = sub;
+      data.payee = els.fPayee.value.trim();
       data.distanceKm = null;
     }
 
@@ -1603,6 +1810,8 @@
 
   function persist(){
     backfillOdo(state.entries);
+    migrateEntries(state.entries);
+    ensureSubsForEntries();
     recomputeDistances(state.entries);
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({ version:1, entries: state.entries }));
@@ -1632,10 +1841,15 @@
   function saveEntry(id, data){
     if (id){
       var idx = state.entries.findIndex(function(e){ return e.id === id; });
-      var merged = Object.assign({id:id}, data);
+      // 画面にない項目(以前の内訳など)は残す
+      var merged = Object.assign({}, idx >= 0 ? state.entries[idx] : {}, {id:id}, data);
+      if (merged.type === 'cost') delete merged.category;
+      Object.keys(merged).forEach(function(k){ if (merged[k] === undefined) delete merged[k]; });
       if (idx >= 0) state.entries[idx] = merged; else state.entries.push(merged);
     } else {
-      state.entries.push(Object.assign({id:newId()}, data));
+      var rec = Object.assign({id:newId()}, data);
+      Object.keys(rec).forEach(function(k){ if (rec[k] === undefined) delete rec[k]; });
+      state.entries.push(rec);
     }
     persist();
     render();
@@ -1663,7 +1877,7 @@
   els.settingsOverlay.addEventListener('click', function(ev){ if (ev.target === els.settingsOverlay) els.settingsOverlay.hidden = true; });
 
   els.btnExport.addEventListener('click', function(){
-    var payload = JSON.stringify({ app:'pit-log', version:1, exportedAt:new Date().toISOString(), startDate: getStart() || undefined, entries: state.entries }, null, 2);
+    var payload = JSON.stringify({ app:'pit-log', version:1, exportedAt:new Date().toISOString(), startDate: getStart() || undefined, subs: state.subs, fuelAvg: getFuelAvg(), entries: state.entries }, null, 2);
     var name = exportFileName();
     var blob = new Blob([payload], { type:'application/json' });
     var file = null;
@@ -1717,16 +1931,22 @@
           liters: cleanNum(raw.liters), unitPrice: cleanNum(raw.unitPrice), amount: cleanNum(raw.amount),
           note: typeof raw.note === 'string' ? raw.note : '',
           category: (type === 'cost' && typeof raw.category === 'string') ? raw.category : undefined,
-          items: (type === 'maintenance' && Array.isArray(raw.items)) ? raw.items.filter(function(i){ return i && typeof i === 'object'; }).map(function(i){
+          sub: (type === 'cost' && typeof raw.sub === 'string' && raw.sub.trim()) ? raw.sub.trim() : undefined,
+          payee: (type !== 'fuel' && typeof raw.payee === 'string') ? raw.payee : undefined,
+          items: (type !== 'fuel' && Array.isArray(raw.items)) ? raw.items.filter(function(i){ return i && typeof i === 'object'; }).map(function(i){
             return { label: typeof i.label === 'string' ? i.label : '', amount: cleanNum(i.amount), group: i.group === 'legal' ? 'legal' : 'work' };
           }) : undefined,
           source: typeof raw.source === 'string' ? raw.source : 'import',
           updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString()
         };
+        Object.keys(rec).forEach(function(k){ if (rec[k] === undefined) delete rec[k]; });
         var idx = state.entries.findIndex(function(e){ return e.id === rec.id; });
         if (idx >= 0){ state.entries[idx] = rec; updated++; } else { state.entries.push(rec); added++; }
       });
       if (obj && !Array.isArray(obj) && typeof obj.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.startDate)) setStart(obj.startDate);
+      // 小分類のリストと月平均の設定もバックアップから戻す(古いバックアップには無いので、そのときは今のまま)
+      if (obj && !Array.isArray(obj) && Array.isArray(obj.subs)){ var ls = cleanSubs(obj.subs); if (ls.length){ state.subs = ls; saveSubs(); } }
+      if (obj && !Array.isArray(obj) && typeof obj.fuelAvg === 'boolean') setFuelAvg(obj.fuelAvg);
       persist(); render();
       setMsg('読み込みました(追加 ' + added + '件 / 上書き ' + updated + '件' + (skipped ? ' / 読み飛ばし ' + skipped + '件' : '') + ')');
     };
@@ -1734,8 +1954,191 @@
     reader.readAsText(f);
   });
 
+  /* ---------- 一般維持経費(月平均)に入れる項目 ---------- */
+
+  var avgOverlay = document.getElementById('avgOverlay');
+  var avgList = document.getElementById('avgList');
+  function chkRow(label, note, checked, onChange){
+    var row = document.createElement('label'); row.className = 'chk-row';
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = checked;
+    cb.addEventListener('change', function(){ onChange(cb.checked); });
+    var tx = document.createElement('span'); tx.textContent = label;
+    row.appendChild(cb); row.appendChild(tx);
+    if (note){ var sm = document.createElement('small'); sm.textContent = note; row.appendChild(sm); }
+    return row;
+  }
+  function renderAvgList(){
+    avgList.innerHTML = '';
+    MAJORS.forEach(function(m){
+      var g = document.createElement('div'); g.className = 'mgr-group';
+      var h = document.createElement('h3'); h.textContent = m.name; g.appendChild(h);
+      if (m.key === 'fuel'){
+        g.appendChild(chkRow(FUEL_SUB, '', getFuelAvg(), function(v){ setFuelAvg(v); render(); }));
+      } else {
+        state.subs.filter(function(s){ return s.major === m.key && (!s.deleted || countRecords(s.name) > 0); }).forEach(function(s){
+          g.appendChild(chkRow(s.name, s.deleted ? '削除済み' : '', s.avg !== false, function(v){ s.avg = v; saveSubs(); render(); }));
+        });
+      }
+      avgList.appendChild(g);
+    });
+    var link = document.createElement('button'); link.type = 'button'; link.className = 'btn-add'; link.textContent = '小分類の追加・名前の変更はこちら';
+    link.addEventListener('click', function(){ avgOverlay.hidden = true; openMgr(); });
+    avgList.appendChild(link);
+  }
+  function openAvg(){ renderAvgList(); avgOverlay.hidden = false; }
+  document.getElementById('btnAvgClose').addEventListener('click', function(){ avgOverlay.hidden = true; });
+  avgOverlay.addEventListener('click', function(ev){ if (ev.target === avgOverlay) avgOverlay.hidden = true; });
+
+  /* ---------- 小分類の管理(追加・名前の変更・大分類の移動・並べ替え・削除) ---------- */
+
+  var mgrOverlay = document.getElementById('mgrOverlay');
+  var mgrList = document.getElementById('mgrList');
+  var mgrState = { open:null, armed:null };
+
+  function mgrField(labelText, control){
+    var f = document.createElement('div'); f.className = 'field';
+    var l = document.createElement('label'); l.textContent = labelText;
+    f.appendChild(l); f.appendChild(control);
+    return f;
+  }
+  function moveSub(s, dir){
+    var same = state.subs.filter(function(x){ return !x.deleted && x.major === s.major; });
+    var i = same.indexOf(s), j = i + dir;
+    if (j < 0 || j >= same.length) return;
+    var a = state.subs.indexOf(s), b = state.subs.indexOf(same[j]);
+    state.subs[a] = same[j]; state.subs[b] = s;
+    saveSubs(); renderMgr(); render();
+  }
+  function editPanel(s){
+    var box = document.createElement('div'); box.className = 'mgr-edit';
+    var nameIn = document.createElement('input'); nameIn.type = 'text'; nameIn.maxLength = 20; nameIn.value = s.name;
+    var majSel = document.createElement('select');
+    MAJORS.forEach(function(m){ if (m.key === 'fuel') return; var o = document.createElement('option'); o.value = m.key; o.textContent = m.name; majSel.appendChild(o); });
+    majSel.value = s.major;
+    box.appendChild(mgrField('名前', nameIn));
+    box.appendChild(mgrField('大分類', majSel));
+    var avgLbl = document.createElement('label'); avgLbl.className = 'chk-row'; avgLbl.style.borderTop = 'none';
+    var avgCb = document.createElement('input'); avgCb.type = 'checkbox'; avgCb.checked = s.avg !== false;
+    avgLbl.appendChild(avgCb); avgLbl.appendChild(document.createTextNode('一般維持経費（月平均）に入れる'));
+    box.appendChild(avgLbl);
+    var msg = document.createElement('div'); msg.className = 'msg'; box.appendChild(msg);
+    var acts = document.createElement('div'); acts.className = 'sheet-actions';
+    var bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'btn danger'; bDel.textContent = '削除';
+    var bClose = document.createElement('button'); bClose.type = 'button'; bClose.className = 'btn'; bClose.textContent = 'やめる';
+    var bSave = document.createElement('button'); bSave.type = 'button'; bSave.className = 'btn primary'; bSave.textContent = '保存';
+    acts.appendChild(bDel); acts.appendChild(bClose); acts.appendChild(bSave);
+    box.appendChild(acts);
+    var n = countRecords(s.name);
+
+    bClose.addEventListener('click', function(){ mgrState.open = null; mgrState.armed = null; renderMgr(); });
+    function disarm(){ mgrState.armed = null; msg.textContent = ''; bSave.textContent = '保存'; bDel.textContent = '削除'; bDel.classList.remove('confirm'); }
+    nameIn.addEventListener('input', disarm);
+    majSel.addEventListener('change', disarm);
+
+    bSave.addEventListener('click', function(){
+      var newName = nameIn.value.trim(), newMajor = majSel.value;
+      if (!newName){ msg.textContent = '名前を入れてください'; return; }
+      if (newName === FUEL_SUB || newName === ADD_OPT){ msg.textContent = '「' + newName + '」は使えない名前です'; return; }
+      var other = findSub(newName);
+      if (other && other !== s && !other.deleted){ msg.textContent = '「' + newName + '」はすでにあります（' + MAJOR_NAME[other.major] + '）'; return; }
+      var changed = (newName !== s.name) || (newMajor !== s.major);
+      // 名前の変更・移動は過去の記録にも反映する。記録があるときは1回目で件数を知らせ、もう一度押して実行
+      if (changed && n > 0 && mgrState.armed !== 'save'){
+        mgrState.armed = 'save';
+        msg.textContent = '過去の記録' + n + '件も変わります。よければもう一度「保存」を押してください。';
+        bSave.textContent = 'もう一度押して保存';
+        return;
+      }
+      if (newName !== s.name){
+        if (other && other !== s) state.subs.splice(state.subs.indexOf(other), 1);
+        var oldName = s.name;
+        state.entries.forEach(function(e){ if (e.type !== 'fuel' && e.sub === oldName) e.sub = newName; });
+        s.name = newName;
+        persist();
+      }
+      if (newMajor !== s.major){
+        // 移動先の大分類の最後に並べる
+        s.major = newMajor;
+        state.subs.splice(state.subs.indexOf(s), 1);
+        state.subs.push(s);
+      }
+      s.avg = avgCb.checked;
+      saveSubs();
+      mgrState.open = null; mgrState.armed = null;
+      renderMgr(); render();
+    });
+
+    bDel.addEventListener('click', function(){
+      if (mgrState.armed !== 'del'){
+        mgrState.armed = 'del';
+        msg.textContent = n > 0
+          ? '一覧から消します。記録' + n + '件はそのまま残り、「' + MAJOR_NAME[s.major] + '」の内訳に出ます。もう一度押すと削除します。'
+          : '一覧から消します。もう一度押すと削除します。';
+        bDel.textContent = 'もう一度押すと削除';
+        bDel.classList.add('confirm');
+        return;
+      }
+      if (n > 0) s.deleted = true; else state.subs.splice(state.subs.indexOf(s), 1);
+      saveSubs();
+      mgrState.open = null; mgrState.armed = null;
+      renderMgr(); render();
+    });
+    return box;
+  }
+  function renderMgr(){
+    mgrList.innerHTML = '';
+    MAJORS.forEach(function(m){
+      var g = document.createElement('div'); g.className = 'mgr-group';
+      var h = document.createElement('h3'); h.textContent = m.name; g.appendChild(h);
+      if (m.key === 'fuel'){
+        var fr = document.createElement('div'); fr.className = 'mgr-row';
+        var fn = document.createElement('span'); fn.className = 'nm'; fn.style.cursor = 'default'; fn.textContent = FUEL_SUB;
+        var lk = document.createElement('span'); lk.className = 'lock'; lk.textContent = '固定（給油の記録）';
+        fr.appendChild(fn); fr.appendChild(lk); g.appendChild(fr);
+        mgrList.appendChild(g);
+        return;
+      }
+      var list = liveSubs(m.key);
+      list.forEach(function(s, i){
+        var row = document.createElement('div'); row.className = 'mgr-row';
+        var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'nm';
+        nb.textContent = s.name;
+        var c = countRecords(s.name);
+        var sm = document.createElement('small'); sm.textContent = (c ? '記録' + c + '件' : '') + (s.avg === false ? (c ? '・' : '') + '月平均に入れない' : ''); nb.appendChild(sm);
+        nb.addEventListener('click', function(){ mgrState.open = (mgrState.open === s.name) ? null : s.name; mgrState.armed = null; renderMgr(); });
+        var up = document.createElement('button'); up.type = 'button'; up.className = 'mv'; up.textContent = '↑'; up.setAttribute('aria-label', s.name + 'を上へ'); up.disabled = i === 0;
+        var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'mv'; dn.textContent = '↓'; dn.setAttribute('aria-label', s.name + 'を下へ'); dn.disabled = i === list.length - 1;
+        up.addEventListener('click', function(){ moveSub(s, -1); });
+        dn.addEventListener('click', function(){ moveSub(s, 1); });
+        row.appendChild(nb); row.appendChild(up); row.appendChild(dn);
+        g.appendChild(row);
+        if (mgrState.open === s.name) g.appendChild(editPanel(s));
+      });
+      // 追加
+      var addWrap = document.createElement('div'); addWrap.className = 'sub-add'; addWrap.style.marginTop = '8px';
+      var ai = document.createElement('input'); ai.type = 'text'; ai.maxLength = 20; ai.placeholder = m.name + 'に小分類を追加';
+      ai.style.cssText = 'font-family:inherit;font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--ink)';
+      var ab = document.createElement('button'); ab.type = 'button'; ab.textContent = '追加';
+      var am = document.createElement('div'); am.className = 'err-msg';
+      ab.addEventListener('click', function(){
+        var r = addSub(ai.value, m.key);
+        if (r.error){ am.textContent = r.error; return; }
+        renderMgr(); render();
+      });
+      ai.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); ab.click(); } });
+      addWrap.appendChild(ai); addWrap.appendChild(ab);
+      g.appendChild(addWrap); g.appendChild(am);
+      mgrList.appendChild(g);
+    });
+  }
+  function openMgr(){ mgrState.open = null; mgrState.armed = null; renderMgr(); mgrOverlay.hidden = false; }
+  document.getElementById('btnOpenMgr').addEventListener('click', function(){ els.settingsOverlay.hidden = true; openMgr(); });
+  document.getElementById('btnMgrClose').addEventListener('click', function(){ mgrOverlay.hidden = true; });
+  mgrOverlay.addEventListener('click', function(ev){ if (ev.target === mgrOverlay) mgrOverlay.hidden = true; });
+
   /* ---------- boot ---------- */
 
+  loadSubs();
   state.entries = loadStore();
   render();
 
