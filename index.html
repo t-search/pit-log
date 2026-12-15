@@ -384,9 +384,11 @@
   html{ -webkit-text-size-adjust:100%; }
   body{ margin:0; -webkit-tap-highlight-color:transparent; overflow-x:hidden; }
   .dailypanel{ margin-bottom:0; }
-  .dailypanel .totalsub{ margin:4px 0 0; }
-  .dailypanel .ex{ margin-left:8px; color:var(--ink-faint); }
-  .dailypanel .total .unit{ margin-left:3px; }
+  .dailygrid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .dcell{ min-width:0; }
+  .dlabel{ font-size:10.5px; color:var(--ink-muted); margin-bottom:3px; }
+  .dval{ font-size:20px; font-weight:700; line-height:1.15; white-space:nowrap; }
+  .dval .unit{ font-size:10.5px; font-weight:500; color:var(--ink-muted); margin-left:3px; }
   main, .costpanel, .tile, .card, .sheet{ min-width:0; max-width:100%; }
   html{ overflow-x:hidden; }
 
@@ -433,8 +435,10 @@
     <div class="ch">
       <h2>日常維持経費<span class="period" id="dailyPeriod"></span></h2>
     </div>
-    <div class="total mono" id="dailyTotal">—</div>
-    <div class="totalsub"><span class="per" id="dailyPick" role="button" tabindex="0" aria-label="日常維持経費に入れる項目を選ぶ">入れる項目を選ぶ</span><span class="ex" id="dailyEx"></span></div>
+    <div class="dailygrid">
+      <div class="dcell"><div class="dlabel" id="dailySumLabel">年間合計</div><div class="dval mono" id="dailySum">—</div></div>
+      <div class="dcell"><div class="dlabel" id="dailyAvgLabel">月平均</div><div class="dval mono" id="dailyAvg">—</div></div>
+    </div>
   </section>
 
   <section class="costpanel" id="costPanel" aria-label="車両維持経費">
@@ -498,6 +502,7 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">設定</h2>
     <div class="stack" style="margin-bottom:18px">
+      <button type="button" class="btn" id="btnOpenAvg">日常維持経費に入れる項目を選ぶ</button>
       <button type="button" class="btn" id="btnOpenMgr">経費の小分類を管理する</button>
     </div>
     <h2>バックアップ</h2>
@@ -1093,14 +1098,16 @@
     }
     document.getElementById('costPeriod').textContent = period || (state.costRange === 'year' ? year + '年' : '');
     // 日常維持経費(月平均): 選んだ小分類だけで計算。タップで入れる項目を選ぶ
-    var dt = document.getElementById('dailyTotal');
-    dt.innerHTML = '';
-    if (total > 0){
-      dt.appendChild(document.createTextNode('月平均 ' + Math.round(avgTotal / months).toLocaleString('ja-JP')));
-      var du = document.createElement('span'); du.className = 'unit'; du.textContent = '円'; dt.appendChild(du);
-    } else { dt.appendChild(document.createTextNode('—')); }
+    function setDaily(id, v){
+      var el = document.getElementById(id); el.innerHTML = '';
+      if (total > 0){ el.appendChild(document.createTextNode(Math.round(v).toLocaleString('ja-JP'))); var u = document.createElement('span'); u.className = 'unit'; u.textContent = '円'; el.appendChild(u); }
+      else el.appendChild(document.createTextNode('—'));
+    }
+    setDaily('dailySum', avgTotal);
+    setDaily('dailyAvg', avgTotal / months);
+    document.getElementById('dailySumLabel').textContent = state.costRange === 'year' ? '年間合計' : '合計';
+    document.getElementById('dailyAvgLabel').textContent = (state.costRange === 'year' ? '12ヶ月平均' : '月平均') + ((total > 0 && months < 12) || (total > 0 && state.costRange !== 'year') ? '（' + months + 'ヶ月分）' : '');
     document.getElementById('dailyPeriod').textContent = period || (state.costRange === 'year' ? year + '年' : '');
-    document.getElementById('dailyEx').textContent = someExcluded() ? '※一部除く' : '';
     var yr = todayISO.slice(0,4);
     var skipped = (before || []).filter(function(e){ return e.type !== 'fuel' && amountOf(e) > 0 && (state.costRange === 'all' || (e.date || '').slice(0,4) === yr); });
     if (skipped.length){
@@ -1138,11 +1145,6 @@
     return state.subs.some(function(s){ return s.avg === false && (!s.deleted || countRecords(s.name) > 0); });
   }
 
-  (function(){
-    var dp = document.getElementById('dailyPick');
-    dp.addEventListener('click', function(){ openAvg(); });
-    dp.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openAvg(); } });
-  })();
   els.costRangeBtns.forEach(function(b){
     b.addEventListener('click', function(){ state.costRange = b.dataset.range; render(); });
   });
@@ -2194,6 +2196,7 @@
     });
   }
   function openMgr(){ mgrState.open = null; mgrState.armed = null; renderMgr(); mgrOverlay.hidden = false; }
+  document.getElementById('btnOpenAvg').addEventListener('click', function(){ els.settingsOverlay.hidden = true; openAvg(); });
   document.getElementById('btnOpenMgr').addEventListener('click', function(){ els.settingsOverlay.hidden = true; openMgr(); });
   document.getElementById('btnMgrClose').addEventListener('click', function(){ mgrOverlay.hidden = true; });
   mgrOverlay.addEventListener('click', function(ev){ if (ev.target === mgrOverlay) mgrOverlay.hidden = true; });
