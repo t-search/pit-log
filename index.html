@@ -1600,7 +1600,7 @@
       return fetch(SCAN_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: b64, mediaType: pdf ? 'application/pdf' : 'image/jpeg' }),
+        body: JSON.stringify({ image: b64, mediaType: pdf ? 'application/pdf' : 'image/jpeg', subs: liveSubs().map(function(x){ return { name:x.name, major:x.major }; }) }),
         signal: ctrl ? ctrl.signal : undefined
       });
     }).then(function(res){
