@@ -16,39 +16,43 @@
   @import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap');
 
   :root{
-    --bg:#EEF2F0;
+    --bg:#EEF3F6;
     --surface:#FFFFFF;
-    --surface-2:#E2E8E5;
-    --ink:#16201D;
-    --ink-muted:#5A6763;
-    --ink-faint:#8B9793;
-    --border:#D6DEDA;
-    --accent:#1B4B72;
+    --surface-2:#E3EBEF;
+    --ink:#15222A;
+    --ink-muted:#58686F;
+    --ink-faint:#8A9AA1;
+    --border:#D7E0E5;
+    --accent:#0A7F9E;
     --accent-ink:#FFFFFF;
-    --accent-soft:#DCE7F1;
+    --accent-soft:#D5EEF4;
     --fuel:#0A8CAA;
     --fuel-soft:#D5EEF4;
     --good:#157A54;
     --good-soft:#DCEEE4;
     --warn:#B4790A;
     --warn-soft:#F3E7CE;
-    --maint:#3E5C78;
-    --maint-soft:#E1E8EE;
+    --maint:#4F7F9B;
+    --maint-soft:#E1EBF1;
+    --fixed:#3A5F8A;
+    --fixed-soft:#E1E8F2;
+    --other:#7A8F99;
+    --other-soft:#E6ECEF;
     --shadow: 0 1px 2px rgba(22,32,29,0.06), 0 6px 16px -8px rgba(22,32,29,0.18);
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --bg:#10140F;
-      --surface:#1A211B;
-      --surface-2:#212A22;
+      --bg:#0F1417;
+      --surface:#182026;
+      --surface-2:#1F2A31;
       --ink:#EAF1EC;
       --ink-muted:#9CACA4;
       --ink-faint:#6E7C74;
-      --border:#2C3830;
-      --accent:#5BB0E0;
+      --border:#2B3A42;
+      --accent:#4FC3E0;
       --accent-ink:#06192A;
-      --accent-soft:#16293A;
+      --accent-soft:#12333B;
       --fuel:#38C6E0;
       --fuel-soft:#12333B;
       --good:#4FBE94;
@@ -57,21 +61,25 @@
       --warn-soft:#332A14;
       --maint:#8FADCC;
       --maint-soft:#1E2A36;
+      --fixed:#8FA8D8;
+      --fixed-soft:#1E2638;
+      --other:#9BB0BA;
+      --other-soft:#222C31;
       --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 20px -10px rgba(0,0,0,0.5);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"]{
-    --bg:#10140F;
-    --surface:#1A211B;
-    --surface-2:#212A22;
+    --bg:#0F1417;
+    --surface:#182026;
+    --surface-2:#1F2A31;
     --ink:#EAF1EC;
     --ink-muted:#9CACA4;
     --ink-faint:#6E7C74;
-    --border:#2C3830;
-    --accent:#5BB0E0;
+    --border:#2B3A42;
+    --accent:#4FC3E0;
     --accent-ink:#06192A;
-    --accent-soft:#16293A;
+    --accent-soft:#12333B;
       --fuel:#38C6E0;
       --fuel-soft:#12333B;
     --good:#4FBE94;
@@ -80,6 +88,10 @@
     --warn-soft:#332A14;
     --maint:#8FADCC;
     --maint-soft:#1E2A36;
+    --fixed:#8FA8D8;
+    --fixed-soft:#1E2638;
+    --other:#9BB0BA;
+    --other-soft:#222C31;
     --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 20px -10px rgba(0,0,0,0.5);
     color-scheme: dark;
   }
@@ -128,10 +140,11 @@
   .start-input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; margin:0; cursor:pointer; -webkit-appearance:none; appearance:none; }
   .costpanel h2 .period{ margin-left:10px; font-weight:500; color:var(--ink-muted); }
   .costpanel .total{ margin-bottom:12px; }
-  .costpanel .total .per{ display:inline-block; white-space:nowrap; }
+  .costpanel .total .per{ display:inline-block; max-width:100%; white-space:normal; vertical-align:baseline; }
+  .costpanel .total .per .ex{ display:inline-block; white-space:nowrap; }
   .costpanel .total .unit, .costpanel .total .per{ font-size:10.5px; font-weight:500; color:var(--ink-muted); }
   .costpanel .total .unit{ margin-left:3px; }
-  .costpanel .total .per{ margin-left:4px; }
+  .costpanel .total .per{ margin-left:4px; margin-top:4px; }
   .card .r2{ font-size:13px; font-weight:700; white-space:nowrap; }
   .card .r3{ font-size:12px; color:var(--ink-muted); }
   .card .r4{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -168,16 +181,16 @@
   .tooltip.show{ opacity:1; }
 
   /* filter chips */
-  .chips{ display:flex; gap:6px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; min-width:0; }
   .chip{
     border:1px solid var(--border); background:var(--surface); color:var(--ink-muted);
-    font-size:12px; font-weight:500; padding:6px 12px; border-radius:999px; cursor:pointer;
+    font-size:12px; font-weight:500; padding:6px 10px; border-radius:999px; cursor:pointer;
   }
-  .chip[aria-pressed="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .chip[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
 
   /* log list */
   .log{ display:flex; flex-direction:column; gap:8px; }
-  .log-head{ display:flex; align-items:center; justify-content:space-between; }
+  .log-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
   .log-head h2{ font-size:13.5px; font-weight:700; }
   .card{
     display:flex; gap:10px; align-items:stretch;
@@ -187,14 +200,14 @@
   .card .stripe{ width:3px; border-radius:3px; flex-shrink:0; }
   .card.fuel .stripe{ background:var(--fuel); }
   .card.maintenance .stripe{ background:var(--maint); }
-  .card.cost .stripe{ background:var(--warn); }
+  .card.cost .stripe{ background:var(--other); }
   .card .body{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
   .card .row1{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .card .date{ font-size:12px; color:var(--ink-muted); font-weight:500; }
   .card .kind{ font-size:10px; font-weight:700; padding:2px 7px; border-radius:999px; letter-spacing:.02em; }
   .card.fuel .kind{ background:var(--fuel-soft); color:var(--fuel); }
   .card.maintenance .kind{ background:var(--maint-soft); color:var(--maint); }
-  .card.cost .kind{ background:var(--warn-soft); color:var(--warn); }
+  .card.cost .kind{ background:var(--other-soft); color:var(--other); }
   .card .main{ font-size:14px; font-weight:700; }
   .card .meta{ font-size:11.5px; color:var(--ink-muted); display:flex; flex-wrap:wrap; gap:x 8px; gap:2px 10px; }
   .card .eff{ font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; align-self:flex-start; }
@@ -218,7 +231,7 @@
     display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer;
   }
   .tabbar button svg{ width:22px; height:22px; }
-  .tabbar button[aria-selected="true"]{ color:var(--ink); }
+  .tabbar button[aria-selected="true"]{ color:var(--accent); }
 
   /* fab */
   .fab{
@@ -246,6 +259,13 @@
     display:flex; align-items:flex-end; justify-content:center;
   }
   .overlay[hidden]{ display:none; }
+  .overlay.center{ align-items:center; padding:20px; }
+  .overlay.top{ z-index:60; }
+  .dialog{ width:100%; max-width:340px; background:var(--surface); border-radius:18px; padding:20px; box-shadow:0 12px 40px rgba(0,0,0,.35); }
+  #confirmText{ white-space:pre-line; }
+  .dialog h2{ font-size:16px; font-weight:700; margin-bottom:10px; }
+  .dialog .sheet-actions{ margin-top:14px; }
+  .dialog .btn.danger.confirm{ flex:1; }
   .sheet{
     width:100%; max-width:560px; background:var(--surface);
     border-radius:20px 20px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));
@@ -287,7 +307,8 @@
   .sheet-actions{ display:flex; gap:10px; margin-top:6px; }
   .btn{ padding:12px; border-radius:11px; font-weight:700; font-size:14px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink); cursor:pointer; flex:1; }
   .btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
-  .btn.danger{ background:transparent; color:var(--warn); border-color:var(--warn); flex:0 0 auto; }
+  .btn.danger{ background:transparent; color:var(--warn); border-color:var(--warn); flex:0 0 auto; padding-inline:18px; }
+  .sheet-actions .btn.primary{ flex:1.6; }
   .btn.danger.confirm{ background:var(--warn); color:var(--accent-ink); }
   .hint{ font-size:11.5px; color:var(--ink-faint); margin-top:-2px; margin-bottom:14px; }
 
@@ -298,7 +319,7 @@
   .costpanel h2{ font-size:10.5px; font-weight:500; color:var(--ink-muted); letter-spacing:.02em; }
   .costpanel .seg{ display:flex; gap:4px; }
   .costpanel .seg button{ border:1px solid var(--border); background:var(--surface); color:var(--ink-muted); font-size:11.5px; font-weight:500; padding:4px 10px; border-radius:999px; cursor:pointer; }
-  .costpanel .seg button[aria-pressed="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .costpanel .seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
   .costpanel .total{ font-size:20px; font-weight:700; line-height:1.1; }
   .costpanel .totalsub{ font-size:11px; color:var(--ink-muted); margin:2px 0 10px; }
   .costrow{ display:grid; grid-template-columns:84px 1fr auto; gap:8px; align-items:center; padding:3px 0; font-size:12px; }
@@ -318,8 +339,7 @@
   /* 大分類ボタン(入力画面) */
   .major-toggle{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
   .major-toggle button{ padding:10px 2px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink-muted); font-weight:700; font-size:12.5px; cursor:pointer; }
-  .major-toggle button[aria-pressed="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
-  .major-toggle button[aria-pressed="true"].m-fuel{ background:var(--fuel-soft); color:var(--fuel); border-color:var(--fuel); }
+  .major-toggle button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
   .sub-add{ display:flex; gap:6px; margin-top:6px; }
   .sub-add[hidden]{ display:none; }
   .sub-add input{ flex:1; min-width:0; }
@@ -332,8 +352,8 @@
   /* 記録カード(経費) */
   .card.cost.m-maint .stripe{ background:var(--maint); }
   .card.cost.m-maint .kind{ background:var(--maint-soft); color:var(--maint); }
-  .card.cost.m-fixed .stripe{ background:var(--accent); }
-  .card.cost.m-fixed .kind{ background:var(--accent-soft); color:var(--accent); }
+  .card.cost.m-fixed .stripe{ background:var(--fixed); }
+  .card.cost.m-fixed .kind{ background:var(--fixed-soft); color:var(--fixed); }
 
   /* 小分類の管理・月平均の選択 */
   .mgr-group{ margin-bottom:16px; }
@@ -362,7 +382,13 @@
   .settings-msg.err{ color:var(--warn); }
   .stack{ display:flex; flex-direction:column; gap:10px; }
   html{ -webkit-text-size-adjust:100%; }
-  body{ margin:0; -webkit-tap-highlight-color:transparent; }
+  body{ margin:0; -webkit-tap-highlight-color:transparent; overflow-x:hidden; }
+  .dailypanel{ margin-bottom:0; }
+  .dailypanel .totalsub{ margin:4px 0 0; }
+  .dailypanel .ex{ margin-left:8px; color:var(--ink-faint); }
+  .dailypanel .total .unit{ margin-left:3px; }
+  main, .costpanel, .tile, .card, .sheet{ min-width:0; max-width:100%; }
+  html{ overflow-x:hidden; }
 
 </style>
 </head>
@@ -403,7 +429,15 @@
     </div>
   </section>
 
-  <section class="costpanel" id="costPanel" aria-label="費用">
+  <section class="costpanel dailypanel" id="dailyPanel" aria-label="日常維持経費">
+    <div class="ch">
+      <h2>日常維持経費<span class="period" id="dailyPeriod"></span></h2>
+    </div>
+    <div class="total mono" id="dailyTotal">—</div>
+    <div class="totalsub"><span class="per" id="dailyPick" role="button" tabindex="0" aria-label="日常維持経費に入れる項目を選ぶ">入れる項目を選ぶ</span><span class="ex" id="dailyEx"></span></div>
+  </section>
+
+  <section class="costpanel" id="costPanel" aria-label="車両維持経費">
     <div class="ch">
       <h2>車両維持経費<span class="period" id="costPeriod"></span></h2>
       <div class="seg" role="group" aria-label="期間">
@@ -422,8 +456,10 @@
     <div class="log-head">
       <h2>記録</h2>
       <div class="chips" role="group" aria-label="絞り込み">
-        <button class="chip" data-filter="fuel" aria-pressed="true">給油</button>
-        <button class="chip" data-filter="cost" aria-pressed="false">経費</button>
+        <button class="chip" data-filter="fuel" aria-pressed="true">燃料代</button>
+        <button class="chip" data-filter="maint" aria-pressed="false">整備費</button>
+        <button class="chip" data-filter="fixed" aria-pressed="false">固定費</button>
+        <button class="chip" data-filter="other" aria-pressed="false">その他</button>
         <button class="chip" data-filter="all" aria-pressed="false">すべて</button>
       </div>
     </div>
@@ -447,6 +483,17 @@
 
 <button class="fab" id="fabAdd" aria-label="記録を追加">+</button>
 
+<div class="overlay center top" id="confirmOverlay" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle"></h2>
+    <p class="settings-text" id="confirmText"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="btnConfirmNo">削除しない</button>
+      <button type="button" class="btn danger confirm" id="btnConfirmYes">削除する</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="settingsOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">設定</h2>
@@ -469,7 +516,7 @@
 
 <div class="overlay" id="avgOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="avgTitle">
-    <h2 id="avgTitle">一般維持経費（月平均）に入れる項目</h2>
+    <h2 id="avgTitle">日常維持経費に入れる項目</h2>
     <p class="settings-text">チェックした小分類だけで月平均を計算します。年1回の車検や税・保険を外すと、ふだん自分で調整できる分の目安になります。合計の金額と記録そのものは変わりません。</p>
     <div id="avgList"></div>
     <div class="sheet-actions" style="margin-top:14px"><button type="button" class="btn primary" id="btnAvgClose">閉じる</button></div>
@@ -508,10 +555,10 @@
       <div class="field">
         <label>大分類</label>
         <div class="major-toggle" id="majorToggle">
-          <button type="button" class="m-fuel" data-major="fuel" aria-pressed="true">⛽ 燃料</button>
-          <button type="button" data-major="maint" aria-pressed="false">🔧 整備</button>
-          <button type="button" data-major="fixed" aria-pressed="false">📄 固定費</button>
-          <button type="button" data-major="other" aria-pressed="false">💴 その他</button>
+          <button type="button" data-major="fuel" aria-pressed="true">燃料代</button>
+          <button type="button" data-major="maint" aria-pressed="false">整備費</button>
+          <button type="button" data-major="fixed" aria-pressed="false">固定費</button>
+          <button type="button" data-major="other" aria-pressed="false">その他</button>
         </div>
       </div>
 
@@ -577,14 +624,14 @@
       </div>
 
       <div class="field">
-        <label for="f-note" id="noteLabel">メモ(任意)</label>
+        <label for="f-note" id="noteLabel">メモ</label>
         <textarea id="f-note" rows="2" placeholder="任意"></textarea>
       </div>
 
       <div class="sheet-actions">
-        <button type="button" class="btn danger" id="btnDelete" hidden>削除</button>
-        <button type="button" class="btn" id="btnCancel">キャンセル</button>
         <button type="submit" class="btn primary" id="btnSave">保存</button>
+        <button type="button" class="btn danger" id="btnDelete" hidden>削除</button>
+        <button type="button" class="btn" id="btnCancel">戻る</button>
       </div>
     </form>
   </div>
@@ -601,12 +648,12 @@
   var SCAN_URL = 'https://pit-log-scan.tsearch-office.workers.dev/';
   // 経費の大分類(4つで固定)と小分類の初期リスト
   var MAJORS = [
-    { key:'fuel',  name:'燃料' },
-    { key:'maint', name:'整備' },
+    { key:'fuel',  name:'燃料代' },
+    { key:'maint', name:'整備費' },
     { key:'fixed', name:'固定費' },
     { key:'other', name:'その他' }
   ];
-  var MAJOR_NAME = { fuel:'燃料', maint:'整備', fixed:'固定費', other:'その他' };
+  var MAJOR_NAME = { fuel:'燃料代', maint:'整備費', fixed:'固定費', other:'その他' };
   var FUEL_SUB = '給油';
   var DEFAULT_SUBS = [
     ['maint','車検'], ['maint','点検'], ['maint','修理'], ['maint','オイル交換'], ['maint','タイヤ'], ['maint','バッテリー'], ['maint','消耗品（ワイパーなど）'],
@@ -974,7 +1021,8 @@
     document.getElementById('startInput').value = start;
     var since = start ? entries.filter(function(e){ return (e.date || '') >= start; }) : entries;
     renderStats(since);
-    renderCosts(since);
+    var before = start ? entries.filter(function(e){ return (e.date || '') < start; }) : [];
+    renderCosts(since, before);
     renderChart(entries);
     renderLog(entries);
   }
@@ -1004,7 +1052,7 @@
     return (typeof e.amount === 'number' && isFinite(e.amount)) ? e.amount : 0;
   }
 
-  function renderCosts(entries){
+  function renderCosts(entries, before){
     var year = todayISO.slice(0,4);
     var list = entries.filter(function(e){
       return amountOf(e) > 0 && (state.costRange === 'all' || (e.date || '').slice(0,4) === year);
@@ -1040,20 +1088,29 @@
     if (total > 0){
       els.costTotal.appendChild(document.createTextNode(Math.round(total).toLocaleString('ja-JP')));
       var us = document.createElement('span'); us.className = 'unit'; us.textContent = '円'; els.costTotal.appendChild(us);
-      // 一般維持経費(月平均): 選んだ小分類だけで計算。タップで入れる項目を選ぶ
-      var ps = document.createElement('span'); ps.className = 'per'; ps.setAttribute('role','button'); ps.tabIndex = 0;
-      ps.setAttribute('aria-label','一般維持経費に入れる項目を選ぶ');
-      ps.textContent = '（一般維持経費 月平均' + yen(avgTotal / months) + '）';
-      if (someExcluded()){ var ex = document.createElement('span'); ex.className = 'ex'; ex.textContent = '※一部除く'; ps.appendChild(ex); }
-      ps.addEventListener('click', openAvg);
-      ps.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openAvg(); } });
-      els.costTotal.appendChild(ps);
     } else {
       els.costTotal.appendChild(document.createTextNode('—'));
     }
     document.getElementById('costPeriod').textContent = period || (state.costRange === 'year' ? year + '年' : '');
-    els.costSub.textContent = '';
-    els.costSub.hidden = true;
+    // 日常維持経費(月平均): 選んだ小分類だけで計算。タップで入れる項目を選ぶ
+    var dt = document.getElementById('dailyTotal');
+    dt.innerHTML = '';
+    if (total > 0){
+      dt.appendChild(document.createTextNode('月平均 ' + Math.round(avgTotal / months).toLocaleString('ja-JP')));
+      var du = document.createElement('span'); du.className = 'unit'; du.textContent = '円'; dt.appendChild(du);
+    } else { dt.appendChild(document.createTextNode('—')); }
+    document.getElementById('dailyPeriod').textContent = period || (state.costRange === 'year' ? year + '年' : '');
+    document.getElementById('dailyEx').textContent = someExcluded() ? '※一部除く' : '';
+    var yr = todayISO.slice(0,4);
+    var skipped = (before || []).filter(function(e){ return e.type !== 'fuel' && amountOf(e) > 0 && (state.costRange === 'all' || (e.date || '').slice(0,4) === yr); });
+    if (skipped.length){
+      var sk = skipped.reduce(function(t,e){ return t + amountOf(e); }, 0);
+      els.costSub.textContent = '※記録開始日より前の経費' + skipped.length + '件（' + yen(sk) + '）は、この集計に入っていません';
+      els.costSub.hidden = false;
+    } else {
+      els.costSub.textContent = '';
+      els.costSub.hidden = true;
+    }
 
     els.costRows.innerHTML = '';
     var keys = MAJORS.map(function(m){ return m.key; }).filter(function(k){ return byMajor[k] > 0; });
@@ -1074,16 +1131,6 @@
       var am = document.createElement('div'); am.className = 'am mono'; am.textContent = yen(byMajor[k]);
       row.appendChild(nm); row.appendChild(bar); row.appendChild(am);
       els.costRows.appendChild(row);
-      if (k === 'fuel') return;
-      var subs = Object.keys(bySub[k]).sort(function(a,b){ return bySub[k][b] - bySub[k][a]; });
-      var line = document.createElement('div'); line.className = 'costsubs';
-      subs.forEach(function(n){
-        var sp = document.createElement('span');
-        sp.appendChild(document.createTextNode(n + ' '));
-        var b = document.createElement('b'); b.className = 'mono'; b.textContent = yen(bySub[k][n]); sp.appendChild(b);
-        line.appendChild(sp);
-      });
-      els.costRows.appendChild(line);
     });
   }
   function someExcluded(){
@@ -1091,6 +1138,11 @@
     return state.subs.some(function(s){ return s.avg === false && (!s.deleted || countRecords(s.name) > 0); });
   }
 
+  (function(){
+    var dp = document.getElementById('dailyPick');
+    dp.addEventListener('click', function(){ openAvg(); });
+    dp.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openAvg(); } });
+  })();
   els.costRangeBtns.forEach(function(b){
     b.addEventListener('click', function(){ state.costRange = b.dataset.range; render(); });
   });
@@ -1193,7 +1245,7 @@
   }
 
   function renderLog(entries){
-    var filtered = state.filter==='all' ? entries : entries.filter(function(e){ return state.filter==='fuel' ? e.type==='fuel' : e.type!=='fuel'; });
+    var filtered = state.filter==='all' ? entries : entries.filter(function(e){ return majorOf(e) === state.filter; });
     els.logList.innerHTML = '';
     if (!filtered.length){
       var empty = document.createElement('div');
@@ -1281,7 +1333,7 @@
     els.fieldDistance.hidden = (t === 'cost');
     fieldOdo.hidden = (t !== 'fuel');
     els.fieldDistance.querySelector('label').textContent = '走行距離(前回給油から)';
-    els.noteLabel.textContent = 'メモ(任意・集計には使いません)';
+    els.noteLabel.textContent = 'メモ';
     els.fNote.required = false;
     els.fNote.placeholder = t==='cost' ? '例: メンテプロパック込み' : '任意';
   }
@@ -1533,7 +1585,7 @@
 
   function numOrNull(v){ return (typeof v === 'number' && isFinite(v)) ? v : null; }
   function strOrEmpty(v){ return (typeof v === 'string') ? v.trim() : ''; }
-  var MAJOR_FROM = { fuel:'fuel', maint:'maint', fixed:'fixed', other:'other', '燃料':'fuel', '整備':'maint', '固定費':'fixed', 'その他':'other' };
+  var MAJOR_FROM = { fuel:'fuel', maint:'maint', fixed:'fixed', other:'other', '燃料':'fuel', '燃料代':'fuel', '整備':'maint', '整備費':'maint', '固定費':'fixed', 'その他':'other' };
 
   // 何も読めなかったか
   function scanEmpty(r){
@@ -1543,12 +1595,12 @@
 
   // 読めた項目だけを入れる。読めない項目は空欄のまま(推測で埋めない)
   function applyScan(r){
-    var type = (r.type === 'fuel' || r.major === 'fuel' || r.major === '燃料') ? 'fuel' : 'cost';
+    var type = (r.type === 'fuel' || r.major === 'fuel' || r.major === '燃料' || r.major === '燃料代') ? 'fuel' : 'cost';
     fOdo.value = ''; els.fDistance.readOnly = false; odoComputed.textContent = '';
     var dateOk = typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date);
     els.fDate.value = dateOk ? r.date : '';
     els.dateMsg.textContent = dateOk ? '' : '日付を読み取れませんでした。保存の前に入れてください。';
-    els.fNote.value = strOrEmpty(r.note);
+    els.fNote.value = (type === 'fuel') ? strOrEmpty(r.note) : '';
     if (type === 'fuel'){
       setMajor('fuel');
       var od = numOrNull(r.odometerKm);
@@ -1700,16 +1752,32 @@
   els.btnCancel.addEventListener('click', hideSheet);
   els.overlay.addEventListener('click', function(ev){ if (ev.target === els.overlay) hideSheet(); });
 
+  // 削除の確認ウインドウ(「削除する」「削除しない」)
+  var confirmOverlay = document.getElementById('confirmOverlay');
+  var confirmAction = null;
+  function confirmDialog(title, text, yesLabel, noLabel, onYes){
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmText').textContent = text || '';
+    document.getElementById('btnConfirmYes').textContent = yesLabel;
+    document.getElementById('btnConfirmNo').textContent = noLabel;
+    confirmAction = onYes;
+    confirmOverlay.hidden = false;
+    document.getElementById('btnConfirmNo').focus();
+  }
+  function closeConfirm(){ confirmOverlay.hidden = true; confirmAction = null; }
+  document.getElementById('btnConfirmNo').addEventListener('click', closeConfirm);
+  document.getElementById('btnConfirmYes').addEventListener('click', function(){ var f = confirmAction; closeConfirm(); if (f) f(); });
+  confirmOverlay.addEventListener('click', function(ev){ if (ev.target === confirmOverlay) closeConfirm(); });
+
   els.btnDelete.addEventListener('click', function(){
-    if (!state.deleteArmed){
-      state.deleteArmed = true;
-      els.btnDelete.textContent = 'もう一度押すと削除';
-      els.btnDelete.classList.add('confirm');
-      return;
-    }
     var id = state.editingId;
-    if (id) deleteEntry(id);
-    hideSheet();
+    if (!id) return;
+    var e = state.entries.filter(function(x){ return x.id === id; })[0];
+    var what = e ? (fmtDateLong(e.date) + '　' + (typeof e.amount === 'number' ? yen(e.amount) : '金額なし') + '（' + (e.type === 'fuel' ? '給油' : MAJOR_NAME[majorOf(e)] + '・' + subOf(e)) + '）') : '';
+    confirmDialog('この記録を削除しますか？', what + '\n削除すると元に戻せません。', '削除する', '削除しない', function(){
+      deleteEntry(id);
+      hideSheet();
+    });
   });
 
   els.chips.forEach(function(chip){
@@ -1954,7 +2022,7 @@
     reader.readAsText(f);
   });
 
-  /* ---------- 一般維持経費(月平均)に入れる項目 ---------- */
+  /* ---------- 日常維持経費(月平均)に入れる項目 ---------- */
 
   var avgOverlay = document.getElementById('avgOverlay');
   var avgList = document.getElementById('avgList');
@@ -2019,7 +2087,7 @@
     box.appendChild(mgrField('大分類', majSel));
     var avgLbl = document.createElement('label'); avgLbl.className = 'chk-row'; avgLbl.style.borderTop = 'none';
     var avgCb = document.createElement('input'); avgCb.type = 'checkbox'; avgCb.checked = s.avg !== false;
-    avgLbl.appendChild(avgCb); avgLbl.appendChild(document.createTextNode('一般維持経費（月平均）に入れる'));
+    avgLbl.appendChild(avgCb); avgLbl.appendChild(document.createTextNode('日常維持経費に入れる'));
     box.appendChild(avgLbl);
     var msg = document.createElement('div'); msg.className = 'msg'; box.appendChild(msg);
     var acts = document.createElement('div'); acts.className = 'sheet-actions';
@@ -2069,19 +2137,13 @@
     });
 
     bDel.addEventListener('click', function(){
-      if (mgrState.armed !== 'del'){
-        mgrState.armed = 'del';
-        msg.textContent = n > 0
-          ? '一覧から消します。記録' + n + '件はそのまま残り、「' + MAJOR_NAME[s.major] + '」の内訳に出ます。もう一度押すと削除します。'
-          : '一覧から消します。もう一度押すと削除します。';
-        bDel.textContent = 'もう一度押すと削除';
-        bDel.classList.add('confirm');
-        return;
-      }
-      if (n > 0) s.deleted = true; else state.subs.splice(state.subs.indexOf(s), 1);
-      saveSubs();
-      mgrState.open = null; mgrState.armed = null;
-      renderMgr(); render();
+      var detail = n > 0 ? '記録' + n + '件はそのまま残り、「' + MAJOR_NAME[s.major] + '」の内訳に出ます。' : 'この小分類を使った記録はありません。';
+      confirmDialog('小分類「' + s.name + '」を削除しますか？', detail, '削除する', '削除しない', function(){
+        if (n > 0) s.deleted = true; else state.subs.splice(state.subs.indexOf(s), 1);
+        saveSubs();
+        mgrState.open = null; mgrState.armed = null;
+        renderMgr(); render();
+      });
     });
     return box;
   }
