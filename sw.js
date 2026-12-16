@@ -1,8 +1,8 @@
-const CACHE = 'pitlog-v27';
+const CACHE = 'pitlog-v28';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon-64.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -13,7 +13,7 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// ネット接続があれば最新を取り、なければキャッシュから表示 (オフラインでも起動できる)
+// ネット接続があれば最新を取り(GitHub Pages は10分間の使い回しを許すので、no-cache で毎回新しいか確かめる)、なければキャッシュから表示 (オフラインでも起動できる)
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (e) => {
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!sameOrigin && !isFont) return;
   e.respondWith(
-    fetch(req)
+    (sameOrigin ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req))
       .then((res) => {
         if (res && (res.ok || res.type === 'opaque')) {
           const copy = res.clone();
