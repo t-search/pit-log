@@ -303,6 +303,7 @@
   .btn{ padding:12px; border-radius:11px; font-weight:700; font-size:14px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink); cursor:pointer; flex:1; }
   .btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
   .sheet-actions .btn.primary{ flex:1.6; }
+  .btn.danger{ color:var(--warn); border-color:var(--warn); }
   .btn.danger.confirm{ background:var(--warn); color:var(--accent-ink); border-color:var(--warn); }
   .hint{ font-size:11.5px; color:var(--ink-faint); margin-top:-2px; margin-bottom:14px; }
 
@@ -530,7 +531,7 @@
     <div class="settings-msg" id="settingsMsg" role="status"></div>
     <div class="sheet-actions"><button type="button" class="btn" id="btnSettingsClose">閉じる</button></div>
     <a class="brand-logo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="bl-row"><span class="bl-t">T</span><span class="bl-s">-SEARCH</span></span></a>
-    <div class="app-ver">ver 2026.12.16g</div>
+    <div class="app-ver">ver 2026.12.16h</div>
     <input type="file" id="fileInput" accept="application/json,.json" hidden>
   </div>
 </div>
@@ -657,7 +658,7 @@
       <div class="sheet-actions">
         <button type="submit" class="btn primary" id="btnSave">保存</button>
         <button type="button" class="btn danger" id="btnDelete" hidden>削除</button>
-        <button type="button" class="btn" id="btnCancel">戻る</button>
+        <button type="button" class="btn" id="btnCancel">閉じる</button>
       </div>
     </form>
   </div>
@@ -2258,7 +2259,7 @@
     var msg = document.createElement('div'); msg.className = 'msg'; box.appendChild(msg);
     var acts = document.createElement('div'); acts.className = 'sheet-actions';
     var bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'btn danger'; bDel.textContent = '削除';
-    var bClose = document.createElement('button'); bClose.type = 'button'; bClose.className = 'btn'; bClose.textContent = '戻る';
+    var bClose = document.createElement('button'); bClose.type = 'button'; bClose.className = 'btn'; bClose.textContent = '閉じる';
     var bSave = document.createElement('button'); bSave.type = 'button'; bSave.className = 'btn primary'; bSave.textContent = '保存';
     acts.appendChild(bSave); acts.appendChild(bDel); acts.appendChild(bClose);
     box.appendChild(acts);
