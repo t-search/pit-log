@@ -102,7 +102,7 @@
     color:var(--ink);
     font-family:"Noto Sans JP","Zen Kaku Gothic New",-apple-system,sans-serif;
     padding-inline:16px;
-    padding-block: 0 calc(150px + env(safe-area-inset-bottom,0px));
+    padding-block: 0 calc(84px + env(safe-area-inset-bottom,0px));
   }
   .mono{ font-family:"JetBrains Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }
   h1,h2,h3{ font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif; margin:0; text-wrap:balance; }
@@ -235,25 +235,16 @@
   .tabbar button svg{ width:22px; height:22px; }
   .tabbar button[aria-selected="true"]{ color:var(--accent); }
 
-  /* fab */
-  .fab{
-    position:fixed; right:20px; bottom:calc(76px + env(safe-area-inset-bottom,0px));
-    width:56px; height:56px; border-radius:50%; border:none;
-    background:var(--accent); color:var(--accent-ink); font-size:26px; line-height:1;
-    box-shadow:0 6px 18px -4px rgba(0,0,0,.35);
-    display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:30;
+  /* 追加(+)ボタン: ホーム・記録と横並び */
+  .tabbar .tabs{ flex:2; display:flex; }
+  .tabbar .addcell{ flex:1; display:flex; align-items:center; justify-content:center; }
+  .tabbar .fab{
+    flex:none; width:42px; height:42px; padding:0; border-radius:50%;
+    background:var(--accent); color:var(--accent-ink);
   }
-  .fab:active{ transform:scale(.94); }
-  .fab-photo{
-    position:fixed; right:20px; bottom:calc(144px + env(safe-area-inset-bottom,0px));
-    width:44px; height:44px; border-radius:50%; border:1px solid var(--border);
-    background:var(--surface); color:var(--ink); font-size:18px;
-    box-shadow:var(--shadow);
-    display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:30;
-  }
-  .fab-photo:active{ transform:scale(.94); }
-  .fab-photo[hidden]{ display:none; }
-
+  .tabbar .fab svg{ width:22px; height:22px; }
+  .tabbar .fab{ align-items:center; justify-content:center; }
+  .tabbar .fab:active{ transform:scale(.94); }
 
   /* modal */
   .overlay{
@@ -271,7 +262,7 @@
   .sheet{
     width:100%; max-width:560px; background:var(--surface);
     border-radius:20px 20px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));
-    max-height:88vh; overflow-y:auto; box-shadow:0 -8px 30px rgba(0,0,0,.25);
+    max-height:88vh; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; touch-action:pan-y; box-shadow:0 -8px 30px rgba(0,0,0,.25);
   }
   .sheet h2{ font-size:16px; font-weight:700; margin-bottom:14px; }
   .scan-btn{ width:100%; padding:12px; border-radius:11px; border:1px dashed var(--accent); background:var(--surface-2); color:var(--accent); font-weight:700; font-size:14px; cursor:pointer; margin-bottom:6px; }
@@ -294,16 +285,20 @@
   .field[hidden]{ display:none; }
   .field label{ font-size:12px; font-weight:500; color:var(--ink-muted); }
   .field input, .field textarea{
-    font-family:inherit; font-size:15px; padding:10px 11px; border-radius:10px;
+    font-family:inherit; font-size:16px; min-width:0; max-width:100%; padding:10px 11px; border-radius:10px;
     border:1px solid var(--border); background:var(--bg); color:var(--ink); width:100%;
   }
   .field select{
-    font-family:inherit; font-size:15px; padding:10px 11px; border-radius:10px;
+    font-family:inherit; font-size:16px; min-width:0; max-width:100%; padding:10px 11px; border-radius:10px;
     border:1px solid var(--border); background:var(--bg); color:var(--ink); width:100%;
   }
+  /* iPhone: 日付欄は決まった幅より広がるので枠に合わせる。文字が16px未満だと入力時に画面が拡大されて横にずれる */
+  .field{ min-width:0; }
+  .field input[type="date"]{ -webkit-appearance:none; appearance:none; display:block; min-height:44px; }
+  .field input[type="date"]::-webkit-date-and-time-value{ text-align:left; }
   .field input:focus, .field textarea:focus, .field select:focus{ outline:2px solid var(--accent); outline-offset:1px; }
   .field .computed{ font-size:11px; color:var(--ink-faint); }
-  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .two-col{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
   .sheet-actions{ display:flex; gap:10px; margin-top:6px; }
   .btn{ padding:12px; border-radius:11px; font-weight:700; font-size:14px; border:1px solid var(--border); background:var(--surface-2); color:var(--ink); cursor:pointer; flex:1; }
   .btn.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
@@ -317,9 +312,13 @@
   .costpanel{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); }
   .costpanel .ch{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
   .costpanel h2{ font-size:10.5px; font-weight:500; color:var(--ink-muted); letter-spacing:.02em; }
-  .costpanel .seg{ display:flex; gap:4px; }
-  .costpanel .seg button{ border:1px solid var(--border); background:var(--surface); color:var(--ink-muted); font-size:11.5px; font-weight:500; padding:4px 10px; border-radius:999px; cursor:pointer; }
-  .costpanel .seg button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .range{ position:relative; flex-shrink:0; }
+  .range-btn{ display:flex; align-items:center; gap:5px; border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink); font-size:11.5px; font-weight:500; padding:5px 10px 5px 12px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+  .range-btn svg{ width:10px; height:10px; }
+  .range-menu{ position:absolute; right:0; top:calc(100% + 6px); z-index:15; min-width:112px; max-height:264px; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 10px 28px -8px rgba(0,0,0,.35); padding:4px; }
+  .range-menu[hidden]{ display:none; }
+  .range-menu button{ display:block; width:100%; border:none; background:none; color:var(--ink); font-size:14px; text-align:left; padding:11px 12px; border-radius:8px; cursor:pointer; white-space:nowrap; }
+  .range-menu button[aria-checked="true"]{ background:var(--accent-soft); color:var(--accent); font-weight:700; }
   .costpanel .total{ font-size:20px; font-weight:700; line-height:1.1; }
   .costpanel .totalsub{ font-size:11px; color:var(--ink-muted); margin:2px 0 10px; }
   .costrow{ display:grid; grid-template-columns:84px 1fr auto; gap:8px; align-items:center; padding:3px 0; font-size:12px; }
@@ -435,19 +434,23 @@
   <section class="costpanel dailypanel" id="dailyPanel" aria-label="日常維持経費">
     <div class="ch">
       <h2>日常維持経費<span class="period" id="dailyPeriod"></span></h2>
+      <div class="range" data-panel="daily">
+        <button type="button" class="range-btn" aria-haspopup="menu" aria-expanded="false" aria-label="日常維持経費の期間"><span class="range-now">今年</span><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 3.5 5 6.5 8 3.5"/></svg></button>
+        <div class="range-menu" role="menu" hidden></div>
+      </div>
     </div>
     <div class="dailygrid">
       <div class="dcell"><div class="dlabel" id="dailySumLabel">年間合計</div><div class="dval mono" id="dailySum">—</div></div>
-      <div class="dcell"><div class="dlabel" id="dailyAvgLabel">月平均</div><div class="dval mono" id="dailyAvg">—</div></div>
+      <div class="dcell"><div class="dlabel" id="dailyAvgLabel">12ヶ月平均</div><div class="dval mono" id="dailyAvg">—</div></div>
     </div>
   </section>
 
   <section class="costpanel" id="costPanel" aria-label="車両維持経費">
     <div class="ch">
       <h2>車両維持経費<span class="period" id="costPeriod"></span></h2>
-      <div class="seg" role="group" aria-label="期間">
-        <button type="button" data-range="year" aria-pressed="true">今年</button>
-        <button type="button" data-range="all" aria-pressed="false">全期間</button>
+      <div class="range" data-panel="cost">
+        <button type="button" class="range-btn" aria-haspopup="menu" aria-expanded="false" aria-label="車両維持経費の期間"><span class="range-now">今年</span><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 3.5 5 6.5 8 3.5"/></svg></button>
+        <div class="range-menu" role="menu" hidden></div>
       </div>
     </div>
     <div class="total mono" id="costTotal">—</div>
@@ -461,7 +464,7 @@
     <div class="log-head">
       <h2>記録</h2>
       <div class="chips" role="group" aria-label="絞り込み">
-        <button class="chip" data-filter="fuel" aria-pressed="true">燃料代</button>
+        <button class="chip" data-filter="fuel" aria-pressed="true">燃料費</button>
         <button class="chip" data-filter="maint" aria-pressed="false">整備費</button>
         <button class="chip" data-filter="fixed" aria-pressed="false">固定費</button>
         <button class="chip" data-filter="other" aria-pressed="false">その他</button>
@@ -474,7 +477,8 @@
 </main>
 
 <nav class="tabbar" aria-label="画面の切り替え">
-  <div class="inner" role="tablist">
+  <div class="inner">
+    <div class="tabs" role="tablist">
     <button type="button" role="tab" data-tab="home" aria-selected="true">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M4 11.2 12 4l8 7.2V20h-5.5v-5.5h-5V20H4z"/></svg>
       <span>ホーム</span>
@@ -483,10 +487,12 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01"/></svg>
       <span>記録</span>
     </button>
+    </div>
+    <div class="addcell">
+      <button type="button" class="fab" id="fabAdd" aria-label="記録を追加"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 4.5v15M4.5 12h15"/></svg></button>
+    </div>
   </div>
 </nav>
-
-<button class="fab" id="fabAdd" aria-label="記録を追加">+</button>
 
 <div class="overlay center top" id="confirmOverlay" hidden>
   <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
@@ -515,7 +521,7 @@
     <div class="settings-msg" id="settingsMsg" role="status"></div>
     <div class="sheet-actions"><button type="button" class="btn" id="btnSettingsClose">閉じる</button></div>
     <a class="brand-logo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="bl-row"><span class="bl-t">T</span><span class="bl-s">-SEARCH</span></span></a>
-    <div class="app-ver">ver 2026.12.15b</div>
+    <div class="app-ver">ver 2026.12.16b</div>
     <input type="file" id="fileInput" accept="application/json,.json" hidden>
   </div>
 </div>
@@ -561,7 +567,7 @@
       <div class="field">
         <label>大分類</label>
         <div class="major-toggle" id="majorToggle">
-          <button type="button" data-major="fuel" aria-pressed="true">燃料代</button>
+          <button type="button" data-major="fuel" aria-pressed="true">燃料費</button>
           <button type="button" data-major="maint" aria-pressed="false">整備費</button>
           <button type="button" data-major="fixed" aria-pressed="false">固定費</button>
           <button type="button" data-major="other" aria-pressed="false">その他</button>
@@ -579,7 +585,7 @@
       </div>
 
       <div class="field" id="field-odo">
-        <label for="f-odo">メーター(km)・いまの総走行距離</label>
+        <label for="f-odo">メーター(km)</label>
         <input type="number" id="f-odo" inputmode="numeric" min="0" step="1" placeholder="例: 36887">
         <button type="button" class="meter-btn" id="btnMeter">📷 メーターの写真から読み取る</button>
         <input type="file" id="meterInput" accept="image/*" hidden>
@@ -659,12 +665,12 @@
   var SCAN_URL = 'https://pit-log-scan.tsearch-office.workers.dev/';
   // 経費の大分類(4つで固定)と小分類の初期リスト
   var MAJORS = [
-    { key:'fuel',  name:'燃料代' },
+    { key:'fuel',  name:'燃料費' },
     { key:'maint', name:'整備費' },
     { key:'fixed', name:'固定費' },
     { key:'other', name:'その他' }
   ];
-  var MAJOR_NAME = { fuel:'燃料代', maint:'整備費', fixed:'固定費', other:'その他' };
+  var MAJOR_NAME = { fuel:'燃料費', maint:'整備費', fixed:'固定費', other:'その他' };
   var FUEL_SUB = '給油';
   var DEFAULT_SUBS = [
     ['maint','車検'], ['maint','点検'], ['maint','修理'], ['maint','オイル交換'], ['maint','タイヤ'], ['maint','バッテリー'], ['maint','消耗品（ワイパーなど）'],
@@ -837,7 +843,6 @@
     costTotal: document.getElementById('costTotal'),
     costSub: document.getElementById('costSub'),
     costRows: document.getElementById('costRows'),
-    costRangeBtns: Array.prototype.slice.call(document.querySelectorAll('#costPanel .seg button')),
     noteLabel: document.getElementById('noteLabel'),
     btnDelete: document.getElementById('btnDelete'),
     btnCancel: document.getElementById('btnCancel'),
@@ -865,7 +870,9 @@
     editingId: null,
     currentType: 'fuel',
     currentMajor: 'fuel',
+    // 'year'=今年 / 'all'=全期間 / '2025' など=その年
     costRange: 'year',
+    dailyRange: 'year',
     deleteArmed: false,
     scanned: false,
     subs: []
@@ -1088,67 +1095,71 @@
     return (typeof e.amount === 'number' && isFinite(e.amount)) ? e.amount : 0;
   }
 
-  function renderCosts(entries, before){
-    var year = todayISO.slice(0,4);
-    var list = entries.filter(function(e){
-      return amountOf(e) > 0 && (state.costRange === 'all' || (e.date || '').slice(0,4) === year);
+  // 期間の選択肢: 今年・全期間と、金額のある記録が入っている過去の年(新しい順)
+  function rangeOptions(entries){
+    var thisYear = todayISO.slice(0,4), years = {};
+    entries.forEach(function(e){
+      var y = (e.date || '').slice(0,4);
+      if (amountOf(e) > 0 && y && y !== thisYear) years[y] = true;
     });
-    var total = list.reduce(function(s,e){ return s + amountOf(e); }, 0);
-    var avgTotal = list.filter(inAvg).reduce(function(s,e){ return s + amountOf(e); }, 0);
-    // 大分類ごと → 小分類ごとに集計
-    var byMajor = {}, bySub = {};
-    list.forEach(function(e){
-      var m = majorOf(e), n = subOf(e);
-      byMajor[m] = (byMajor[m] || 0) + amountOf(e);
-      if (!bySub[m]) bySub[m] = {};
-      bySub[m][n] = (bySub[m][n] || 0) + amountOf(e);
-    });
+    return [{ key:'year', label:'今年' }, { key:'all', label:'全期間' }].concat(
+      Object.keys(years).sort().reverse().map(function(y){ return { key:y, label:y + '年' }; })
+    );
+  }
+  function inRange(e, range){
+    if (range === 'all') return true;
+    return (e.date || '').slice(0,4) === (range === 'year' ? todayISO.slice(0,4) : range);
+  }
+  function sumAmount(list){ return list.reduce(function(t,e){ return t + amountOf(e); }, 0); }
+  function firstDate(list){ return list.map(function(e){ return e.date || ''; }).filter(Boolean).sort()[0] || ''; }
+  function monthNo(iso){ return parseInt(iso.slice(0,4),10) * 12 + parseInt(iso.slice(5,7),10) - 1; }
+  // 見出しの横に出す期間。年を選んだときはボタンに年が出るので省く
+  function periodText(list, range){
+    if (range === 'year') return todayISO.slice(0,4) + '年';
+    if (range !== 'all') return '';
+    var f = firstDate(list);
+    return f ? f.slice(0,4) + '年' + parseInt(f.slice(5,7),10) + '月～' : '';
+  }
+  function setYen(el, v, has){
+    el.innerHTML = '';
+    el.appendChild(document.createTextNode(has ? Math.round(v).toLocaleString('ja-JP') : '—'));
+    if (has){ var u = document.createElement('span'); u.className = 'unit'; u.textContent = '円'; el.appendChild(u); }
+  }
 
-    els.costRangeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.range === state.costRange ? 'true' : 'false'); });
-    var period = '', months = 1;
-    if (total > 0){
-      if (state.costRange === 'year'){
-        var sd = getStart() || (list.map(function(e){ return e.date; }).sort()[0] || '');
-        var fromM = (sd.slice(0,4) === year) ? parseInt(sd.slice(5,7), 10) : 1;
-        months = Math.max(1, parseInt(todayISO.slice(5,7), 10) - fromM + 1);
-        period = year + '年';
-      } else {
-        var first = list.map(function(e){ return e.date; }).sort()[0];
-        var fy = parseInt(first.slice(0,4),10), fm = parseInt(first.slice(5,7),10);
-        var ty = parseInt(todayISO.slice(0,4),10), tm = parseInt(todayISO.slice(5,7),10);
-        months = Math.max(1, (ty - fy) * 12 + (tm - fm) + 1);
-        period = first.slice(0,4) + '/' + fm + '〜';
-      }
-    }
-    els.costTotal.innerHTML = '';
-    if (total > 0){
-      els.costTotal.appendChild(document.createTextNode(Math.round(total).toLocaleString('ja-JP')));
-      var us = document.createElement('span'); us.className = 'unit'; us.textContent = '円'; els.costTotal.appendChild(us);
-    } else {
-      els.costTotal.appendChild(document.createTextNode('—'));
-    }
-    document.getElementById('costPeriod').textContent = period || (state.costRange === 'year' ? year + '年' : '');
-    // 日常維持経費(月平均): 選んだ小分類だけで計算。タップで入れる項目を選ぶ
-    function setDaily(id, v){
-      var el = document.getElementById(id); el.innerHTML = '';
-      if (total > 0){ el.appendChild(document.createTextNode(Math.round(v).toLocaleString('ja-JP'))); var u = document.createElement('span'); u.className = 'unit'; u.textContent = '円'; el.appendChild(u); }
-      else el.appendChild(document.createTextNode('—'));
-    }
-    setDaily('dailySum', avgTotal);
-    setDaily('dailyAvg', avgTotal / months);
-    document.getElementById('dailySumLabel').textContent = state.costRange === 'year' ? '年間合計' : '合計';
-    document.getElementById('dailyAvgLabel').textContent = (state.costRange === 'year' ? '12ヶ月平均' : '月平均') + ((total > 0 && months < 12) || (total > 0 && state.costRange !== 'year') ? '（' + months + 'ヶ月分）' : '');
-    document.getElementById('dailyPeriod').textContent = period || (state.costRange === 'year' ? year + '年' : '');
-    var yr = todayISO.slice(0,4);
-    var skipped = (before || []).filter(function(e){ return e.type !== 'fuel' && amountOf(e) > 0 && (state.costRange === 'all' || (e.date || '').slice(0,4) === yr); });
-    if (skipped.length){
-      var sk = skipped.reduce(function(t,e){ return t + amountOf(e); }, 0);
-      els.costSub.textContent = '※記録開始日より前の経費' + skipped.length + '件（' + yen(sk) + '）は、この集計に入っていません';
-      els.costSub.hidden = false;
-    } else {
-      els.costSub.textContent = '';
-      els.costSub.hidden = true;
-    }
+  function renderDaily(paid){
+    var list = paid.filter(function(e){ return inRange(e, state.dailyRange); });
+    setYen(document.getElementById('dailySum'), sumAmount(list.filter(inAvg)), list.length > 0);
+    document.getElementById('dailySumLabel').textContent = state.dailyRange === 'all' ? '合計' : '年間合計';
+    document.getElementById('dailyPeriod').textContent = periodText(list, state.dailyRange);
+
+    // 12ヶ月平均: 期間の選択に関係なく、今月までの直近12か月。記録が12か月に満たない間は、ある月数で割る
+    var now = monthNo(todayISO);
+    var recent = paid.filter(function(e){ var m = e.date ? monthNo(e.date) : NaN; return m > now - 12 && m <= now; });
+    var sd = getStart() || firstDate(paid);
+    var months = sd ? Math.min(12, Math.max(1, now - monthNo(sd) + 1)) : 12;
+    setYen(document.getElementById('dailyAvg'), sumAmount(recent.filter(inAvg)) / months, recent.length > 0);
+    document.getElementById('dailyAvgLabel').textContent = '12ヶ月平均' + (recent.length > 0 && months < 12 ? '（' + months + 'ヶ月分）' : '');
+  }
+
+  function renderCosts(entries, before){
+    var opts = rangeOptions(entries);
+    ['dailyRange','costRange'].forEach(function(k){
+      if (!opts.some(function(o){ return o.key === state[k]; })) state[k] = 'year';
+    });
+    renderRanges(opts);
+
+    var paid = entries.filter(function(e){ return amountOf(e) > 0; });
+    renderDaily(paid);
+
+    var list = paid.filter(function(e){ return inRange(e, state.costRange); });
+    var byMajor = {};
+    list.forEach(function(e){ var m = majorOf(e); byMajor[m] = (byMajor[m] || 0) + amountOf(e); });
+    setYen(els.costTotal, sumAmount(list), list.length > 0);
+    document.getElementById('costPeriod').textContent = periodText(list, state.costRange);
+
+    var skipped = (before || []).filter(function(e){ return e.type !== 'fuel' && amountOf(e) > 0 && inRange(e, state.costRange); });
+    els.costSub.textContent = skipped.length ? '※記録開始日より前の経費' + skipped.length + '件（' + yen(sumAmount(skipped)) + '）は、この集計に入っていません' : '';
+    els.costSub.hidden = !skipped.length;
 
     els.costRows.innerHTML = '';
     var keys = MAJORS.map(function(m){ return m.key; }).filter(function(k){ return byMajor[k] > 0; });
@@ -1176,8 +1187,36 @@
     return state.subs.some(function(s){ return s.avg === false && (!s.deleted || countRecords(s.name) > 0); });
   }
 
-  els.costRangeBtns.forEach(function(b){
-    b.addEventListener('click', function(){ state.costRange = b.dataset.range; render(); });
+  /* 期間の選択(日常維持経費・車両維持経費のそれぞれに置く) */
+  var ranges = Array.prototype.slice.call(document.querySelectorAll('.range')).map(function(box){
+    return { key: box.dataset.panel + 'Range', box: box, btn: box.querySelector('.range-btn'), now: box.querySelector('.range-now'), menu: box.querySelector('.range-menu') };
+  });
+  function closeRanges(except){
+    ranges.forEach(function(r){ if (r !== except){ r.menu.hidden = true; r.btn.setAttribute('aria-expanded', 'false'); } });
+  }
+  function renderRanges(opts){
+    ranges.forEach(function(r){
+      r.menu.innerHTML = '';
+      opts.forEach(function(o){
+        var on = o.key === state[r.key];
+        if (on) r.now.textContent = o.label;
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = o.label;
+        b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', on ? 'true' : 'false');
+        b.addEventListener('click', function(){ state[r.key] = o.key; closeRanges(); render(); });
+        r.menu.appendChild(b);
+      });
+    });
+  }
+  ranges.forEach(function(r){
+    r.btn.addEventListener('click', function(){
+      closeRanges(r);
+      r.menu.hidden = !r.menu.hidden;
+      r.btn.setAttribute('aria-expanded', r.menu.hidden ? 'false' : 'true');
+    });
+  });
+  document.addEventListener('click', function(ev){
+    if (!ranges.some(function(r){ return r.box.contains(ev.target); })) closeRanges();
   });
   (function(){
     var si = document.getElementById('startInput');
@@ -1622,7 +1661,7 @@
 
   function numOrNull(v){ return (typeof v === 'number' && isFinite(v)) ? v : null; }
   function strOrEmpty(v){ return (typeof v === 'string') ? v.trim() : ''; }
-  var MAJOR_FROM = { fuel:'fuel', maint:'maint', fixed:'fixed', other:'other', '燃料':'fuel', '燃料代':'fuel', '整備':'maint', '整備費':'maint', '固定費':'fixed', 'その他':'other' };
+  var MAJOR_FROM = { fuel:'fuel', maint:'maint', fixed:'fixed', other:'other', '燃料':'fuel', '燃料代':'fuel', '燃料費':'fuel', '整備':'maint', '整備費':'maint', '固定費':'fixed', 'その他':'other' };
 
   // 何も読めなかったか
   function scanEmpty(r){
@@ -1632,7 +1671,7 @@
 
   // 読めた項目だけを入れる。読めない項目は空欄のまま(推測で埋めない)
   function applyScan(r){
-    var type = (r.type === 'fuel' || r.major === 'fuel' || r.major === '燃料' || r.major === '燃料代') ? 'fuel' : 'cost';
+    var type = (r.type === 'fuel' || r.major === 'fuel' || r.major === '燃料' || r.major === '燃料代' || r.major === '燃料費') ? 'fuel' : 'cost';
     fOdo.value = ''; els.fDistance.readOnly = false; odoComputed.textContent = '';
     var dateOk = typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date);
     els.fDate.value = dateOk ? r.date : '';
@@ -1776,12 +1815,12 @@
   function setTab(name){
     document.getElementById('tab-home').hidden = name !== 'home';
     document.getElementById('tab-log').hidden = name !== 'log';
-    Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'), function(b){
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbar [data-tab]'), function(b){
       b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false');
     });
     window.scrollTo(0, 0);
   }
-  Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'), function(b){
+  Array.prototype.forEach.call(document.querySelectorAll('.tabbar [data-tab]'), function(b){
     b.addEventListener('click', function(){ setTab(b.dataset.tab); });
   });
   els.fab.addEventListener('click', openAdd);
@@ -1993,9 +2032,9 @@
     var file = null;
     try { file = new File([blob], name, { type:'application/json' }); } catch(e){}
 
-    // iPhone/Android: 共有シート(「ファイルに保存」など)を優先
+    // iPhone/Android: 共有シート(「ファイルに保存」など)を優先。title や text を付けると iPhone で余分なテキストファイルができるので、ファイルだけ渡す
     if (file && navigator.canShare && navigator.canShare({ files:[file] }) && navigator.share){
-      navigator.share({ files:[file], title:'Pit Log バックアップ' }).then(function(){
+      navigator.share({ files:[file] }).then(function(){
         setMsg('書き出しました(' + state.entries.length + '件)');
       }).catch(function(err){
         if (err && err.name === 'AbortError') return;
