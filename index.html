@@ -364,8 +364,15 @@
   .mgr-row{ display:flex; align-items:center; gap:6px; padding:7px 0; border-top:1px solid var(--border); font-size:14px; }
   .mgr-row .nm{ flex:1; min-width:0; background:none; border:none; text-align:left; font:inherit; color:var(--ink); padding:4px 0; cursor:pointer; }
   .mgr-row .nm small{ color:var(--ink-faint); font-size:11px; margin-left:6px; }
-  .mgr-row .mv{ border:1px solid var(--border); background:var(--surface); color:var(--ink-muted); width:30px; height:30px; border-radius:8px; cursor:pointer; font-size:13px; }
-  .mgr-row .mv:disabled{ opacity:.3; cursor:default; }
+  /* 三本線をつまんで並べ替え。動いている間は transform だけを変える(配置の計算をやり直さないのでなめらか) */
+  .mgr-row .grip{ flex:none; width:44px; height:44px; margin:-7px -8px -7px 0; padding:0; border:none; background:none; color:var(--ink-faint); display:flex; align-items:center; justify-content:center; cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .mgr-row .grip svg{ width:22px; height:22px; pointer-events:none; }
+  .mgr-item{ position:relative; background:var(--surface); }
+  .mgr-items.sorting{ -webkit-user-select:none; user-select:none; }
+  .mgr-items.sorting .mgr-item{ transition:transform .18s ease; will-change:transform; }
+  .mgr-items.sorting .mgr-item.drag{ transition:none; z-index:2; border-radius:10px; box-shadow:0 8px 22px -6px rgba(0,0,0,.35); }
+  .mgr-items.sorting .mgr-item.drag.drop{ transition:transform .18s ease; }
+  .mgr-item.drag .grip{ color:var(--accent); cursor:grabbing; }
   .mgr-row .lock{ font-size:11px; color:var(--ink-faint); }
   .mgr-edit{ background:var(--surface-2); border-radius:12px; padding:12px; margin:4px 0 8px; }
   .mgr-edit .field{ margin-bottom:10px; }
@@ -389,7 +396,10 @@
   .dlabel{ font-size:10.5px; color:var(--ink-muted); margin-bottom:3px; }
   .dval{ font-size:20px; font-weight:700; line-height:1.15; white-space:nowrap; }
   .dval .unit{ font-size:10.5px; font-weight:500; color:var(--ink-muted); margin-left:3px; }
-  main, .costpanel, .tile, .card, .sheet{ min-width:0; max-width:100%; }
+  .costpanel, .tile, .card{ min-width:0; max-width:100%; }
+  /* 広い画面(PC)では中央の560pxにそろえ、スマホでは画面の幅に収める */
+  header.top, main, .sheet{ min-width:0; max-width:min(560px, 100%); }
+  header.top{ margin-inline:auto; }
   html{ overflow-x:hidden; }
 
 </style>
@@ -521,7 +531,7 @@
     <div class="settings-msg" id="settingsMsg" role="status"></div>
     <div class="sheet-actions"><button type="button" class="btn" id="btnSettingsClose">閉じる</button></div>
     <a class="brand-logo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="bl-row"><span class="bl-t">T</span><span class="bl-s">-SEARCH</span></span></a>
-    <div class="app-ver">ver 2026.12.16b</div>
+    <div class="app-ver">ver 2026.12.16e</div>
     <input type="file" id="fileInput" accept="application/json,.json" hidden>
   </div>
 </div>
@@ -538,7 +548,7 @@
 <div class="overlay" id="mgrOverlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mgrTitle">
     <h2 id="mgrTitle">経費の小分類</h2>
-    <p class="settings-text">名前をタップすると、名前の変更・大分類の移動・月平均に入れるか・削除ができます。↑↓で並べ替え。名前の変更と移動は過去の記録にも反映されます。</p>
+    <p class="settings-text">名前をタップで編集、三本線をドラッグで並べ替え。名前の変更と大分類の移動は過去の記録にも反映されます。</p>
     <div id="mgrList"></div>
     <div class="sheet-actions" style="margin-top:6px"><button type="button" class="btn primary" id="btnMgrClose">閉じる</button></div>
   </div>
@@ -2150,13 +2160,93 @@
     f.appendChild(l); f.appendChild(control);
     return f;
   }
-  function moveSub(s, dir){
-    var same = state.subs.filter(function(x){ return !x.deleted && x.major === s.major; });
-    var i = same.indexOf(s), j = i + dir;
-    if (j < 0 || j >= same.length) return;
-    var a = state.subs.indexOf(s), b = state.subs.indexOf(same[j]);
-    state.subs[a] = same[j]; state.subs[b] = s;
-    saveSubs(); renderMgr(); render();
+  // 同じ大分類の中の並び順を、画面の並びどおりに保存する(ほかの大分類・削除済みの位置は変えない)
+  function saveOrder(items){
+    var subs = Array.prototype.map.call(items.children, function(el){ return el._sub; });
+    var slots = [];
+    state.subs.forEach(function(x, i){ if (subs.indexOf(x) !== -1) slots.push(i); });
+    slots.forEach(function(pos, i){ state.subs[pos] = subs[i]; });
+    saveSubs();
+  }
+  function bindGrip(grip, item, items){
+    var sheet = mgrOverlay.querySelector('.sheet');
+    var d = null;   // ドラッグ中の情報
+    function frame(){
+      if (!d || d.ending) return;
+      // 画面の上下の端に近づいたら、一覧を自動で送る
+      var edge = 56, v = 0;
+      if (d.y < d.box.top + edge) v = -Math.min(1, (d.box.top + edge - d.y) / edge);
+      else if (d.y > d.box.bottom - edge) v = Math.min(1, (d.y - d.box.bottom + edge) / edge);
+      var dy = d.y - d.startY + sheet.scrollTop - d.startScroll;
+      if (v && d.moved && ((v < 0 && dy > d.min) || (v > 0 && dy < d.max))){
+        sheet.scrollTop += v * 9;
+        dy = d.y - d.startY + sheet.scrollTop - d.startScroll;
+      }
+      dy = Math.max(d.min, Math.min(d.max, dy));
+      item.style.transform = 'translate3d(0,' + dy + 'px,0)';
+      // 動かしている行の端が、となりの行の真ん中を越えたら入れ替える
+      var top = d.tops[d.from] + dy, bottom = top + d.h, to = d.from;
+      d.els.forEach(function(el, i){
+        var mid = d.tops[i] + d.hs[i] / 2;
+        if (i < d.from && top < mid) to = Math.min(to, i);
+        if (i > d.from && bottom > mid) to = Math.max(to, i);
+      });
+      if (to !== d.to){
+        d.to = to;
+        d.els.forEach(function(el, i){
+          if (i === d.from) return;
+          var shift = (i > d.from && i <= to) ? -d.h : (i < d.from && i >= to) ? d.h : 0;
+          el.style.transform = shift ? 'translate3d(0,' + shift + 'px,0)' : '';
+        });
+      }
+      d.raf = requestAnimationFrame(frame);
+    }
+    function finish(){
+      if (!d || d.ending) return;
+      d.ending = true;
+      cancelAnimationFrame(d.raf);
+      var k = d, i, off = 0;
+      if (k.to > k.from) for (i = k.from + 1; i <= k.to; i++) off += k.hs[i];
+      else for (i = k.to; i < k.from; i++) off -= k.hs[i];
+      item.classList.add('drop');
+      item.style.transform = 'translate3d(0,' + off + 'px,0)';
+      setTimeout(function(){
+        items.classList.remove('sorting'); item.classList.remove('drag', 'drop');
+        k.els.forEach(function(el){ el.style.transform = ''; });
+        if (k.to !== k.from){
+          items.insertBefore(item, k.to > k.from ? k.els[k.to].nextSibling : k.els[k.to]);
+          saveOrder(items);
+        }
+        d = null;
+      }, 190);
+    }
+    grip.addEventListener('pointerdown', function(ev){
+      if (d || ev.button > 0 || items.classList.contains('sorting')) return;
+      ev.preventDefault();
+      var els = Array.prototype.slice.call(items.children), from = els.indexOf(item);
+      var tops = els.map(function(el){ return el.offsetTop - els[0].offsetTop; }), hs = els.map(function(el){ return el.offsetHeight; });
+      var last = els.length - 1;
+      d = { id:ev.pointerId, els:els, tops:tops, hs:hs, h:hs[from], from:from, to:from, y:ev.clientY, startY:ev.clientY, startScroll:sheet.scrollTop,
+            box:sheet.getBoundingClientRect(), min:-tops[from], max:tops[last] + hs[last] - tops[from] - hs[from], moved:false, ending:false, raf:0 };
+      items.classList.add('sorting'); item.classList.add('drag');
+      try { grip.setPointerCapture(ev.pointerId); } catch(e){}
+      d.raf = requestAnimationFrame(frame);
+    });
+    grip.addEventListener('pointermove', function(ev){ if (d && ev.pointerId === d.id){ d.y = ev.clientY; if (Math.abs(d.y - d.startY) > 4) d.moved = true; } });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){
+      grip.addEventListener(t, function(ev){ if (d && ev.pointerId === d.id) finish(); });
+    });
+    grip.addEventListener('touchmove', function(ev){ ev.preventDefault(); }, { passive:false });
+    // キーボードの上下キーでも動かせる
+    grip.addEventListener('keydown', function(ev){
+      var up = ev.key === 'ArrowUp', dn = ev.key === 'ArrowDown';
+      if (d || (!up && !dn)) return;
+      ev.preventDefault();
+      var sib = up ? item.previousElementSibling : item.nextElementSibling;
+      if (!sib) return;
+      items.insertBefore(item, up ? sib : sib.nextSibling);
+      saveOrder(items); grip.focus();
+    });
   }
   function editPanel(s){
     var box = document.createElement('div'); box.className = 'mgr-edit';
@@ -2166,21 +2256,17 @@
     majSel.value = s.major;
     box.appendChild(mgrField('名前', nameIn));
     box.appendChild(mgrField('大分類', majSel));
-    var avgLbl = document.createElement('label'); avgLbl.className = 'chk-row'; avgLbl.style.borderTop = 'none';
-    var avgCb = document.createElement('input'); avgCb.type = 'checkbox'; avgCb.checked = s.avg !== false;
-    avgLbl.appendChild(avgCb); avgLbl.appendChild(document.createTextNode('日常維持経費に入れる'));
-    box.appendChild(avgLbl);
     var msg = document.createElement('div'); msg.className = 'msg'; box.appendChild(msg);
     var acts = document.createElement('div'); acts.className = 'sheet-actions';
     var bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'btn danger'; bDel.textContent = '削除';
-    var bClose = document.createElement('button'); bClose.type = 'button'; bClose.className = 'btn'; bClose.textContent = 'やめる';
+    var bClose = document.createElement('button'); bClose.type = 'button'; bClose.className = 'btn'; bClose.textContent = '戻る';
     var bSave = document.createElement('button'); bSave.type = 'button'; bSave.className = 'btn primary'; bSave.textContent = '保存';
-    acts.appendChild(bDel); acts.appendChild(bClose); acts.appendChild(bSave);
+    acts.appendChild(bSave); acts.appendChild(bDel); acts.appendChild(bClose);
     box.appendChild(acts);
     var n = countRecords(s.name);
 
     bClose.addEventListener('click', function(){ mgrState.open = null; mgrState.armed = null; renderMgr(); });
-    function disarm(){ mgrState.armed = null; msg.textContent = ''; bSave.textContent = '保存'; bDel.textContent = '削除'; bDel.classList.remove('confirm'); }
+    function disarm(){ mgrState.armed = null; msg.textContent = ''; }
     nameIn.addEventListener('input', disarm);
     majSel.addEventListener('change', disarm);
 
@@ -2195,7 +2281,6 @@
       if (changed && n > 0 && mgrState.armed !== 'save'){
         mgrState.armed = 'save';
         msg.textContent = '過去の記録' + n + '件も変わります。よければもう一度「保存」を押してください。';
-        bSave.textContent = 'もう一度押して保存';
         return;
       }
       if (newName !== s.name){
@@ -2211,7 +2296,6 @@
         state.subs.splice(state.subs.indexOf(s), 1);
         state.subs.push(s);
       }
-      s.avg = avgCb.checked;
       saveSubs();
       mgrState.open = null; mgrState.armed = null;
       renderMgr(); render();
@@ -2242,25 +2326,30 @@
         return;
       }
       var list = liveSubs(m.key);
-      list.forEach(function(s, i){
+      var items = document.createElement('div'); items.className = 'mgr-items'; g.appendChild(items);
+      list.forEach(function(s){
+        var item = document.createElement('div'); item.className = 'mgr-item'; item._sub = s;
         var row = document.createElement('div'); row.className = 'mgr-row';
         var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'nm';
         nb.textContent = s.name;
         var c = countRecords(s.name);
-        var sm = document.createElement('small'); sm.textContent = (c ? '記録' + c + '件' : '') + (s.avg === false ? (c ? '・' : '') + '月平均に入れない' : ''); nb.appendChild(sm);
+        var sm = document.createElement('small'); sm.textContent = c ? '記録' + c + '件' : ''; nb.appendChild(sm);
         nb.addEventListener('click', function(){ mgrState.open = (mgrState.open === s.name) ? null : s.name; mgrState.armed = null; renderMgr(); });
-        var up = document.createElement('button'); up.type = 'button'; up.className = 'mv'; up.textContent = '↑'; up.setAttribute('aria-label', s.name + 'を上へ'); up.disabled = i === 0;
-        var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'mv'; dn.textContent = '↓'; dn.setAttribute('aria-label', s.name + 'を下へ'); dn.disabled = i === list.length - 1;
-        up.addEventListener('click', function(){ moveSub(s, -1); });
-        dn.addEventListener('click', function(){ moveSub(s, 1); });
-        row.appendChild(nb); row.appendChild(up); row.appendChild(dn);
-        g.appendChild(row);
-        if (mgrState.open === s.name) g.appendChild(editPanel(s));
+        row.appendChild(nb);
+        if (list.length > 1){
+          var grip = document.createElement('button'); grip.type = 'button'; grip.className = 'grip'; grip.setAttribute('aria-label', s.name + 'を並べ替え');
+          grip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 7.5h14M5 12h14M5 16.5h14"/></svg>';
+          bindGrip(grip, item, items);
+          row.appendChild(grip);
+        }
+        item.appendChild(row);
+        if (mgrState.open === s.name) item.appendChild(editPanel(s));
+        items.appendChild(item);
       });
       // 追加
       var addWrap = document.createElement('div'); addWrap.className = 'sub-add'; addWrap.style.marginTop = '8px';
       var ai = document.createElement('input'); ai.type = 'text'; ai.maxLength = 20; ai.placeholder = m.name + 'に小分類を追加';
-      ai.style.cssText = 'font-family:inherit;font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--ink)';
+      ai.style.cssText = 'font-family:inherit;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--ink)';
       var ab = document.createElement('button'); ab.type = 'button'; ab.textContent = '追加';
       var am = document.createElement('div'); am.className = 'err-msg';
       ab.addEventListener('click', function(){
