@@ -133,7 +133,7 @@
     padding:12px 10px; box-shadow:var(--shadow);
     display:flex; flex-direction:column; gap:6px; min-width:0;
   }
-  .tile .label{ font-size:10.5px; color:var(--ink-muted); font-weight:500; letter-spacing:.02em; }
+  .tile .label{ font-size:12px; color:var(--ink-muted); font-weight:500; letter-spacing:.02em; }
   .tile .value{ font-size:19px; font-weight:700; line-height:1.1; display:flex; align-items:baseline; gap:3px; }
   .tile .value .unit{ font-size:10.5px; font-weight:500; color:var(--ink-muted); }
   .tile .delta{ font-size:10.5px; font-weight:500; }
@@ -311,10 +311,12 @@
   /* 費用パネル */
   .costpanel{ background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; box-shadow:var(--shadow); }
   .costpanel .ch{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-  .costpanel h2{ font-size:10.5px; font-weight:500; color:var(--ink-muted); letter-spacing:.02em; }
+  .costpanel h2{ font-family:inherit; font-size:12px; font-weight:500; color:var(--ink-muted); letter-spacing:.02em; }
   .range{ position:relative; flex-shrink:0; }
   .range-btn{ display:flex; align-items:center; gap:5px; border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink); font-size:11.5px; font-weight:500; padding:5px 10px 5px 12px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .range-btn svg{ width:10px; height:10px; }
+  .pick-btn{ margin:0 6px 0 auto; flex:none; }
+  @media (max-width:350px){ .tile .label, .costpanel h2, .dailypanel .dlabel{ font-size:10.5px; } .range-btn{ padding:5px 8px 5px 9px; gap:4px; } .pick-btn{ margin-right:4px; } .costpanel h2 .period{ margin-left:6px; } }
   .range-menu{ position:absolute; right:0; top:calc(100% + 6px); z-index:15; min-width:112px; max-height:264px; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 10px 28px -8px rgba(0,0,0,.35); padding:4px; }
   .range-menu[hidden]{ display:none; }
   .range-menu button{ display:block; width:100%; border:none; background:none; color:var(--ink); font-size:14px; text-align:left; padding:11px 12px; border-radius:8px; cursor:pointer; white-space:nowrap; }
@@ -359,6 +361,9 @@
   .card.cost.m-fixed .kind{ background:var(--fixed-soft); color:var(--fixed); }
 
   /* 小分類の管理・月平均の選択 */
+  .chk-row{ display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--border); font-size:14px; cursor:pointer; }
+  .chk-row input{ width:20px; height:20px; flex:none; }
+  .chk-row small{ color:var(--ink-faint); font-size:11px; }
   .mgr-group{ margin-bottom:16px; }
   .mgr-group h3{ font-size:13px; font-weight:700; margin:0 0 6px; }
   .mgr-row{ display:flex; align-items:center; gap:6px; padding:7px 0; border-top:1px solid var(--border); font-size:14px; }
@@ -393,7 +398,7 @@
   .dailypanel{ margin-bottom:0; }
   .dailygrid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .dcell{ min-width:0; }
-  .dlabel{ font-size:10.5px; color:var(--ink-muted); margin-bottom:3px; }
+  .dlabel{ font-size:12px; color:var(--ink-muted); margin-bottom:3px; }
   .dval{ font-size:20px; font-weight:700; line-height:1.15; white-space:nowrap; }
   .dval .unit{ font-size:10.5px; font-weight:500; color:var(--ink-muted); margin-left:3px; }
   .costpanel, .tile, .card{ min-width:0; max-width:100%; }
@@ -444,8 +449,9 @@
   <section class="costpanel dailypanel" id="dailyPanel" aria-label="日常維持経費">
     <div class="ch">
       <h2>日常維持経費<span class="period" id="dailyPeriod"></span></h2>
+      <button type="button" class="range-btn pick-btn" id="btnOpenAvg" aria-haspopup="dialog" aria-label="日常維持経費に入れる項目を選ぶ"><span>項目</span><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 3.5 5 6.5 8 3.5"/></svg></button>
       <div class="range" data-panel="daily">
-        <button type="button" class="range-btn" aria-haspopup="menu" aria-expanded="false" aria-label="日常維持経費の期間"><span class="range-now">今年</span><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 3.5 5 6.5 8 3.5"/></svg></button>
+        <button type="button" class="range-btn" aria-haspopup="menu" aria-expanded="false" aria-label="日常維持経費の期間"><span>期間</span><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 3.5 5 6.5 8 3.5"/></svg></button>
         <div class="range-menu" role="menu" hidden></div>
       </div>
     </div>
@@ -459,7 +465,7 @@
     <div class="ch">
       <h2>車両維持経費<span class="period" id="costPeriod"></span></h2>
       <div class="range" data-panel="cost">
-        <button type="button" class="range-btn" aria-haspopup="menu" aria-expanded="false" aria-label="車両維持経費の期間"><span class="range-now">今年</span><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 3.5 5 6.5 8 3.5"/></svg></button>
+        <button type="button" class="range-btn" aria-haspopup="menu" aria-expanded="false" aria-label="車両維持経費の期間"><span>期間</span><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 3.5 5 6.5 8 3.5"/></svg></button>
         <div class="range-menu" role="menu" hidden></div>
       </div>
     </div>
@@ -519,7 +525,6 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <h2 id="settingsTitle">設定</h2>
     <div class="stack" style="margin-bottom:18px">
-      <button type="button" class="btn" id="btnOpenAvg">日常維持経費に入れる項目を選ぶ</button>
       <button type="button" class="btn" id="btnOpenMgr">経費の小分類を管理する</button>
     </div>
     <h2>バックアップ</h2>
@@ -531,7 +536,7 @@
     <div class="settings-msg" id="settingsMsg" role="status"></div>
     <div class="sheet-actions"><button type="button" class="btn" id="btnSettingsClose">閉じる</button></div>
     <a class="brand-logo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="bl-row"><span class="bl-t">T</span><span class="bl-s">-SEARCH</span></span></a>
-    <div class="app-ver">ver 2026.12.16h</div>
+    <div class="app-ver">ver 2026.12.17</div>
     <input type="file" id="fileInput" accept="application/json,.json" hidden>
   </div>
 </div>
@@ -1123,10 +1128,10 @@
   function sumAmount(list){ return list.reduce(function(t,e){ return t + amountOf(e); }, 0); }
   function firstDate(list){ return list.map(function(e){ return e.date || ''; }).filter(Boolean).sort()[0] || ''; }
   function monthNo(iso){ return parseInt(iso.slice(0,4),10) * 12 + parseInt(iso.slice(5,7),10) - 1; }
-  // 見出しの横に出す期間。年を選んだときはボタンに年が出るので省く
+  // 見出しの横に出す、いま選んでいる期間
   function periodText(list, range){
     if (range === 'year') return todayISO.slice(0,4) + '年';
-    if (range !== 'all') return '';
+    if (range !== 'all') return range + '年';
     var f = firstDate(list);
     return f ? f.slice(0,4) + '年' + parseInt(f.slice(5,7),10) + '月～' : '';
   }
@@ -1199,7 +1204,7 @@
 
   /* 期間の選択(日常維持経費・車両維持経費のそれぞれに置く) */
   var ranges = Array.prototype.slice.call(document.querySelectorAll('.range')).map(function(box){
-    return { key: box.dataset.panel + 'Range', box: box, btn: box.querySelector('.range-btn'), now: box.querySelector('.range-now'), menu: box.querySelector('.range-menu') };
+    return { key: box.dataset.panel + 'Range', box: box, btn: box.querySelector('.range-btn'), menu: box.querySelector('.range-menu') };
   });
   function closeRanges(except){
     ranges.forEach(function(r){ if (r !== except){ r.menu.hidden = true; r.btn.setAttribute('aria-expanded', 'false'); } });
@@ -1209,7 +1214,6 @@
       r.menu.innerHTML = '';
       opts.forEach(function(o){
         var on = o.key === state[r.key];
-        if (on) r.now.textContent = o.label;
         var b = document.createElement('button');
         b.type = 'button'; b.textContent = o.label;
         b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -2364,7 +2368,7 @@
     });
   }
   function openMgr(){ mgrState.open = null; mgrState.armed = null; renderMgr(); mgrOverlay.hidden = false; }
-  document.getElementById('btnOpenAvg').addEventListener('click', function(){ els.settingsOverlay.hidden = true; openAvg(); });
+  document.getElementById('btnOpenAvg').addEventListener('click', openAvg);
   document.getElementById('btnOpenMgr').addEventListener('click', function(){ els.settingsOverlay.hidden = true; openMgr(); });
   document.getElementById('btnMgrClose').addEventListener('click', function(){ mgrOverlay.hidden = true; });
   mgrOverlay.addEventListener('click', function(ev){ if (ev.target === mgrOverlay) mgrOverlay.hidden = true; });
