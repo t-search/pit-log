@@ -536,7 +536,7 @@
     <div class="settings-msg" id="settingsMsg" role="status"></div>
     <div class="sheet-actions"><button type="button" class="btn" id="btnSettingsClose">閉じる</button></div>
     <a class="brand-logo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="bl-row"><span class="bl-t">T</span><span class="bl-s">-SEARCH</span></span></a>
-    <div class="app-ver">ver 2026.12.17</div>
+    <div class="app-ver">ver 2026.12.21</div>
     <input type="file" id="fileInput" accept="application/json,.json" hidden>
   </div>
 </div>
@@ -2032,7 +2032,7 @@
   }
 
   function exportFileName(){
-    return 'pitlog-backup-' + todayISO + '.json';
+    return 'pitlog-backup.json';   // 日付なしの決まった名前（2026-12-21）。同じ場所に保存すれば上書きで済む
   }
 
   els.fabSettings.addEventListener('click', function(){ setMsg(''); els.settingsOverlay.hidden = false; });
